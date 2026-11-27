@@ -70,11 +70,12 @@ class TestStudioAndNav(unittest.TestCase):
 		frappe.set_user("Administrator")
 		d = frappe.get_doc("Orbit Theme Studio")
 		d.accent_color = "#F2A93B"; d.radius = 99; d.save()
+		frappe.db.commit()
 		self.assertEqual(frappe.db.get_single_value("Orbit Theme Studio", "radius"), 28)
-		d.accent_color = "red"
+		d = frappe.get_doc("Orbit Theme Studio"); d.accent_color = "red"
 		with self.assertRaises(frappe.ValidationError):
 			d.save()
-		d.accent_color = "#1BA39C"; d.radius = 12; d.save()
+		d = frappe.get_doc("Orbit Theme Studio"); d.accent_color = "#1BA39C"; d.radius = 12; d.save()
 
 	def test_workspaces_and_items(self):
 		frappe.set_user("Administrator")
