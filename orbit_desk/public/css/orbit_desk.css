@@ -269,3 +269,4 @@ html[data-orbit-theme] .widget, html[data-orbit-theme] .number-widget-box, html[
 .od-chat-form input { flex: 1; min-width: 0; background: var(--od-surface-2); color: var(--od-text); border: 1px solid var(--od-border); border-radius: 10px; padding: 8px 10px; }
 .od-chat-form button { border: 0; border-radius: 10px; padding: 0 14px; font-weight: 700; cursor: pointer; background: var(--od-accent); color: var(--od-on-accent, #fff); }
 @media (prefers-reduced-motion: reduce) { #od-chat-btn, .od-msg { animation: none; } }
+#od-floating { position: fixed; inset-inline-end: 14px; top: 8px; z-index: 1030; display: flex; gap: 2px; padding: 4px 6px; border-radius: 999px; background: var(--od-surface); border: 1px solid var(--od-border); box-shadow: var(--shadow-md); }

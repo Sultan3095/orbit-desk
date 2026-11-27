@@ -45,6 +45,8 @@ def fiscal_year():
 
 def default_company():
 	frappe.db.set_single_value("Global Defaults", "default_company", "Orbit Trading Co.")
+	frappe.defaults.set_user_default("company", "Orbit Trading Co.", "Administrator")
+	frappe.defaults.set_global_default("company", "Orbit Trading Co.")
 	frappe.db.commit()
 
 

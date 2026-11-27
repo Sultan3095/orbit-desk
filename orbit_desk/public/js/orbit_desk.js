@@ -47,7 +47,14 @@
 		const themeCtl = control('od-theme', t('Theme'), THEMES.map(([v, n]) => [v, t(n), true]), setTheme, cur);
 		const lang = isAr() ? 'ar' : 'en';
 		const langCtl = control('od-lang', lang === 'ar' ? 'العربية' : 'English', [['en', 'English'], ['ar', 'العربية']], setLang, lang);
-		const anchor = document.querySelector('header.navbar .navbar-nav') || document.querySelector('header.navbar .container');
+		let anchor = document.querySelector('header.navbar .navbar-nav') || document.querySelector('header.navbar .container');
+		if (!anchor && window.__odFallback) {
+			// v16 desk (or any layout without the classic navbar): a small fixed bar, always reachable.
+			let bar = document.getElementById('od-floating');
+			if (!bar) { bar = document.createElement('div'); bar.id = 'od-floating'; document.body.appendChild(bar); }
+			bar.appendChild(themeCtl); bar.appendChild(langCtl); return true;
+		}
+		const old = document.getElementById('od-floating'); if (anchor && old) old.remove();
 		if (!anchor) return false;
 		if (anchor.tagName === 'UL') { [themeCtl, langCtl].forEach(c => { const li = document.createElement('li'); li.className = 'nav-item'; li.appendChild(c); anchor.insertBefore(li, anchor.firstChild); }); }
 		else { anchor.appendChild(themeCtl); anchor.appendChild(langCtl); }
@@ -168,9 +175,13 @@
 
 	/* ---------- start ---------- */
 	function afterRoute() { decorateSidebar(); setTimeout(decorateSidebar, 400); setTimeout(countUp, 500); setTimeout(countUp, 1500); }
-	$(document).on('startup', () => {
-		let tries = 0; (function put() { if (!renderMenus() && tries++ < 20) setTimeout(put, 250); })();
+	let started = false;
+	function start() {
+		if (started) return; started = true;
+		let tries = 0; (function put() { if (!renderMenus()) { if (tries++ === 24) window.__odFallback = true; if (tries < 60) setTimeout(put, 250); } })();
 		afterRoute();
-		frappe.router.on('change', afterRoute);
-	});
+		try { frappe.router.on('change', () => { afterRoute(); if (!document.getElementById('od-theme')) renderMenus(); }); } catch (e) {}
+	}
+	$(document).on('startup', start);
+	$(function () { setTimeout(() => { if (frappe.session && frappe.session.user && frappe.session.user !== 'Guest') start(); }, 1500); });
 })();

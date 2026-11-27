@@ -18,6 +18,8 @@ def ready(page, tag):
 		print("dom fail", e)
 
 def shot(page, name):
+	try: page.evaluate("() => { document.querySelectorAll('.modal.show .btn-modal-close, .modal.show .close').forEach(b => b.click()); document.querySelectorAll('.modal-backdrop').forEach(b => b.remove()); }")
+	except Exception: pass
 	for i in range(4):
 		try:
 			page.wait_for_timeout(2500)
@@ -32,6 +34,14 @@ def step(name, fn):
 	except Exception:
 		print("STEP FAILED", name); traceback.print_exc()
 
+def setlang(page, lang):
+	for i in range(3):
+		try:
+			page.wait_for_function("window.frappe && frappe.xcall && frappe.boot", timeout=30000)
+			page.evaluate("l => frappe.xcall('orbit_desk.api.set_language', {lang: l})", lang); page.wait_for_timeout(1500); return
+		except Exception as e:
+			print("setlang retry", str(e)[:80]); page.wait_for_timeout(3000)
+
 def theme(page, t):
 	page.evaluate("t => document.documentElement.setAttribute('data-orbit-theme', t)", t)
 
@@ -40,7 +50,11 @@ with sync_playwright() as p:
 	ctx = b.new_context(viewport={"width": 1400, "height": 850}); page = ctx.new_page(); page.set_default_timeout(90000); page.set_default_navigation_timeout(90000)
 	PREFIX = ["/app"]
 	def go(path):
-		page.goto(BASE + PREFIX[0] + path, wait_until="domcontentloaded")
+		for i in range(3):
+			try:
+				page.goto(BASE + PREFIX[0] + path, wait_until="domcontentloaded"); page.wait_for_timeout(2500); return
+			except Exception as e:
+				print("goto retry", path, str(e)[:80]); page.wait_for_timeout(4000)
 	page.goto(f"{BASE}/login"); shot(page, "login")
 	for t in ("galaxy-black", "light"):
 		theme(page, t); shot(page, f"login-{t}")
@@ -62,6 +76,7 @@ with sync_playwright() as p:
 	step("themes", themes)
 
 	def menu():
+		print("NAVBAR", page.evaluate("() => (document.querySelector('header.navbar') || document.body).outerHTML.slice(0, 700)"))
 		print("od-theme present:", page.query_selector("#od-theme") is not None, "html attr:", page.evaluate("document.documentElement.getAttribute('data-orbit-theme')"))
 		page.click("#od-theme > button", timeout=15000); page.wait_for_timeout(600); shot(page, "theme-menu"); page.mouse.click(700, 600)
 	step("menu", menu)
@@ -82,14 +97,14 @@ with sync_playwright() as p:
 	step("employee", emp)
 
 	def arabic():
-		page.evaluate("frappe.xcall('orbit_desk.api.set_language', {lang: 'ar'})"); page.wait_for_timeout(1500)
+		setlang(page, "ar")
 		go("/selling"); ready(page, "ar"); theme(page, "galaxy"); shot(page, "arabic-rtl-galaxy")
 		go("/crm"); ready(page, "ar2")
 		el = page.query_selector('a[href*="/lead"]') or page.query_selector('a[href*="/customer"]')
 		if el: el.hover(); page.wait_for_timeout(1500); shot(page, "arabic-hover")
 	step("arabic", arabic)
 	def chat():
-		page.evaluate("frappe.xcall('orbit_desk.api.set_language', {lang: 'en'})"); page.wait_for_timeout(1000)
+		setlang(page, "en")
 		go("/selling"); page.wait_for_selector("#od-chat-btn", state="attached", timeout=60000); page.wait_for_timeout(3000)
 		theme(page, "orbit"); page.click("#od-chat-btn"); page.wait_for_timeout(600)
 		def ask(q):
@@ -98,7 +113,7 @@ with sync_playwright() as p:
 		ask("what is the weather in Cairo")
 		bot = page.eval_on_selector_all("#od-chat .od-msg.bot", "e => e.map(x => x.innerText.slice(0, 70))"); print("CHAT EN", bot)
 		shot(page, "chatbot-en")
-		page.evaluate("frappe.xcall('orbit_desk.api.set_language', {lang: 'ar'})"); page.wait_for_timeout(1000)
+		setlang(page, "ar")
 		go("/selling"); page.wait_for_selector("#od-chat-btn", state="attached", timeout=60000); page.wait_for_timeout(3000)
 		theme(page, "galaxy"); page.click("#od-chat-btn"); page.wait_for_timeout(600)
 		ask("كيف أضيف موظف جديد"); ask("سعر الدولار اليوم")
