@@ -1,0 +1,34 @@
+{
+ "actions": [],
+ "creation": "2026-11-27 23:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["preset", "base_theme", "accent_color", "background_color", "column_break_1", "radius", "density", "font", "animations", "topbar_style", "show_sidebar"],
+ "fields": [
+  {"fieldname": "preset", "fieldtype": "Select", "label": "Preset", "options": "\nOrbit\nGalaxy\nGalaxy Black\nLight\nDark\nSunset\nForest\nRose\nOcean\nGold\nGraphite\nArabic Clean", "description": "Pick a preset to fill the fields below, then change anything you like."},
+  {"fieldname": "base_theme", "fieldtype": "Select", "label": "Base theme", "options": "orbit\ngalaxy\ngalaxy-black\nlight\ndark", "default": "orbit"},
+  {"fieldname": "accent_color", "fieldtype": "Color", "label": "Accent color", "default": "#1BA39C"},
+  {"fieldname": "background_color", "fieldtype": "Color", "label": "Background color (optional)", "description": "Leave empty to use the base theme background."},
+  {"fieldname": "column_break_1", "fieldtype": "Column Break"},
+  {"fieldname": "radius", "fieldtype": "Int", "label": "Corner radius (px)", "default": "12"},
+  {"fieldname": "density", "fieldtype": "Select", "label": "Density", "options": "Compact\nNormal\nRoomy", "default": "Normal"},
+  {"fieldname": "font", "fieldtype": "Select", "label": "Font", "options": "Inter\nCairo\nTajawal\nSystem", "default": "Inter"},
+  {"fieldname": "animations", "fieldtype": "Check", "label": "Animations", "default": "1"},
+  {"fieldname": "topbar_style", "fieldtype": "Select", "label": "Top bar style", "options": "Odoo\nClassic", "default": "Odoo", "description": "Odoo: all workspaces in the top bar with hover menus. Classic: the standard navigation."},
+  {"fieldname": "show_sidebar", "fieldtype": "Check", "label": "Keep the left sidebar visible", "default": "0"}
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-27 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Orbit Desk",
+ "name": "Orbit Theme Studio",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "email": 1, "print": 1, "read": 1, "role": "System Manager", "share": 1, "write": 1}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

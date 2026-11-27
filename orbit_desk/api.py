@@ -18,10 +18,96 @@ CLOSED_WORDS = {
 def extend_boot(bootinfo):
 	user = frappe.session.user
 	theme = frappe.defaults.get_user_default(PREF_KEY) if user != "Guest" else None
+	studio = _studio()
 	bootinfo.orbit_desk = {
-		"theme": theme if theme in THEMES else DEFAULT_THEME,
+		"theme": theme if theme in THEMES else (studio.get("base_theme") if studio.get("base_theme") in THEMES else DEFAULT_THEME),
 		"lang": frappe.local.lang or "en",
+		"studio": studio,
 	}
+
+
+STUDIO_FIELDS = ("base_theme", "accent_color", "background_color", "radius", "density", "font", "animations", "topbar_style", "show_sidebar")
+
+
+def _studio():
+	"""Saved Theme Studio values, safe for every user to read (colors, sizes, switches only)."""
+	try:
+		vals = frappe.db.get_singles_dict("Orbit Theme Studio") or {}
+	except Exception:
+		vals = {}
+	out = {k: vals.get(k) for k in STUDIO_FIELDS}
+	out["animations"] = 0 if str(vals.get("animations", "1")) in ("0", "") else 1
+	out["show_sidebar"] = 1 if str(vals.get("show_sidebar", "0")) in ("1",) else 0
+	out["topbar_style"] = vals.get("topbar_style") or "Odoo"
+	return out
+
+
+@frappe.whitelist()
+def get_presets():
+	from orbit_desk.presets import PRESETS
+	return PRESETS
+
+
+@frappe.whitelist()
+def get_workspaces():
+	"""Workspaces the current user may open, in sidebar order. Permission filtering is Frappe's own."""
+	pages = []
+	try:
+		from frappe.desk.desktop import get_workspace_sidebar_items
+		pages = (get_workspace_sidebar_items() or {}).get("pages") or []
+	except Exception:
+		pages = []
+	if not pages:
+		pages = frappe.get_list("Workspace", filters={"public": 1, "is_hidden": 0}, fields=["name", "title", "label", "module", "parent_page", "sequence_id"], order_by="sequence_id asc, name asc", limit_page_length=200)
+	out = []
+	for p in pages:
+		if p.get("is_hidden") or p.get("parent_page"):
+			continue
+		out.append({"name": p.get("name"), "title": p.get("title") or p.get("label") or p.get("name")})
+	return out
+
+
+def _link_ok(link_type, link_to):
+	try:
+		if link_type == "DocType":
+			return frappe.has_permission(link_to, "read")
+		if link_type == "Report":
+			return frappe.has_permission("Report", "read", link_to)
+		if link_type == "Page":
+			return frappe.has_permission("Page", "read", link_to)
+		if link_type == "Dashboard":
+			return frappe.has_permission("Dashboard", "read", link_to)
+	except Exception:
+		return False
+	return bool(link_to)
+
+
+@frappe.whitelist()
+def get_workspace_items(name):
+	"""Items for the hover menu: the workspace shortcuts first, then its link cards. Only what the user may read."""
+	if not frappe.has_permission("Workspace", "read", name):
+		return []
+	doc = frappe.get_doc("Workspace", name)
+	items, seen = [], set()
+
+	def add(label, link_type, link_to, group, doc_view=None):
+		k = (link_type, link_to)
+		if not link_to or k in seen or len(items) >= 60:
+			return
+		if not _link_ok(link_type, link_to):
+			return
+		seen.add(k)
+		items.append({"label": label or link_to, "type": link_type, "to": link_to, "group": group, "view": doc_view or ""})
+
+	for sc in (doc.get("shortcuts") or []):
+		add(sc.label, sc.type, sc.link_to, "", sc.doc_view)
+	group = ""
+	for ln in (doc.get("links") or []):
+		if ln.type == "Card Break":
+			group = ln.label or ""
+		elif ln.type == "Link":
+			add(ln.label, ln.link_type, ln.link_to, group)
+	return items
 
 
 @frappe.whitelist()

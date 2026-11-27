@@ -103,6 +103,28 @@ with sync_playwright() as p:
 		el = page.query_selector('a[href*="/lead"]') or page.query_selector('a[href*="/customer"]')
 		if el: el.hover(); page.wait_for_timeout(1500); shot(page, "arabic-hover")
 	step("arabic", arabic)
+	def topbar():
+		setlang(page, "en"); go("/selling"); page.wait_for_selector("#od-topbar .od-ws", state="attached", timeout=60000); page.wait_for_timeout(2500)
+		names = page.eval_on_selector_all("#od-topbar .od-ws", "e => e.map(x => x.textContent)"); print("TOPBAR WORKSPACES", len(names), names[:12])
+		ws = page.query_selector('#od-topbar .od-ws[data-name="Selling"]') or page.query_selector('#od-topbar .od-ws:not(.od-more)')
+		ws.hover(); page.wait_for_timeout(1800)
+		items = page.eval_on_selector_all("#od-tb-menu a", "e => e.map(x => x.textContent)"); print("TOPBAR MENU", len(items), items[:10])
+		# move the pointer across the gap into the menu: it must stay open
+		box = page.query_selector("#od-tb-menu").bounding_box(); page.mouse.move(box["x"] + 40, box["y"] + 60); page.wait_for_timeout(800)
+		print("MENU STAYS OPEN", page.eval_on_selector("#od-tb-menu", "e => e.classList.contains('open')"))
+		shot(page, "topbar-hover")
+		page.mouse.move(700, 500); page.wait_for_timeout(900)
+		print("MENU CLOSES", not page.eval_on_selector("#od-tb-menu", "e => e.classList.contains('open')"))
+	step("topbar", topbar)
+
+	def studio():
+		go("/orbit-theme-studio"); page.wait_for_selector(".frappe-control[data-fieldname='preset']", timeout=60000); page.wait_for_timeout(2000)
+		page.select_option("select[data-fieldname='preset']", "Sunset"); page.wait_for_timeout(1500)
+		acc = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--od-accent')"); print("STUDIO ACCENT AFTER SUNSET", acc.strip())
+		shot(page, "theme-studio-sunset")
+		page.select_option("select[data-fieldname='preset']", "Orbit"); page.wait_for_timeout(1000)
+	step("studio", studio)
+
 	def chat():
 		setlang(page, "en")
 		go("/selling"); page.wait_for_selector("#od-chat-btn", state="attached", timeout=60000); page.wait_for_timeout(3000)

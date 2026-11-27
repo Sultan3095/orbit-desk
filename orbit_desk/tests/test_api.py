@@ -51,3 +51,37 @@ class TestDocsChat(unittest.TestCase):
 		self.assertFalse(chat.ask("what is the weather in Cairo")["found"])
 		r = chat.ask("سعر الدولار اليوم")
 		self.assertFalse(r["found"]); self.assertIn("لم أجد", r["answer"])
+
+
+class TestStudioAndNav(unittest.TestCase):
+	def test_boot_has_studio(self):
+		frappe.set_user("Administrator")
+		boot = frappe._dict(); api.extend_boot(boot)
+		self.assertIn("studio", boot.orbit_desk)
+		self.assertEqual(boot.orbit_desk["studio"]["topbar_style"] in ("Odoo", "Classic"), True)
+
+	def test_presets_valid(self):
+		from orbit_desk.presets import PRESETS
+		for name, p in PRESETS.items():
+			self.assertIn(p["base"], api.THEMES, name)
+			self.assertRegex(p["accent"], r"^#[0-9a-fA-F]{6}$")
+
+	def test_studio_save_and_validate(self):
+		frappe.set_user("Administrator")
+		d = frappe.get_doc("Orbit Theme Studio")
+		d.accent_color = "#F2A93B"; d.radius = 99; d.save()
+		self.assertEqual(frappe.db.get_single_value("Orbit Theme Studio", "radius"), 28)
+		d.accent_color = "red"
+		with self.assertRaises(frappe.ValidationError):
+			d.save()
+		d.accent_color = "#1BA39C"; d.radius = 12; d.save()
+
+	def test_workspaces_and_items(self):
+		frappe.set_user("Administrator")
+		ws = api.get_workspaces()
+		self.assertTrue(len(ws) > 3)
+		names = [w["name"] for w in ws]
+		sel = "Selling" if "Selling" in names else names[0]
+		items = api.get_workspace_items(sel)
+		self.assertIsInstance(items, list)
+		self.assertTrue(all("label" in i and "to" in i for i in items))
