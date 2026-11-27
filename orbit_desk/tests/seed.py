@@ -19,6 +19,8 @@ def safe(name, fn):
 def mark_setup_complete():
 	frappe.db.set_single_value("System Settings", "setup_complete", 1)
 	frappe.db.sql("update `tabInstalled Application` set is_setup_complete = 1")
+	frappe.db.sql("update `tabSingles` set value = '1' where doctype = 'System Settings' and field = 'setup_complete'")
+	print("SETUP FLAG", frappe.db.get_single_value("System Settings", "setup_complete"), frappe.db.sql("select name, is_setup_complete, has_setup_wizard from `tabInstalled Application`"))
 	frappe.clear_cache()
 
 
@@ -77,3 +79,4 @@ def run():
 	safe("leads", leads)
 	safe("customers", customers)
 	safe("employee", employee)
+	safe("setup_complete_final", mark_setup_complete)

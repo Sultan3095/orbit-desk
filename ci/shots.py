@@ -18,8 +18,13 @@ def ready(page, tag):
 		print("dom fail", e)
 
 def shot(page, name):
-	page.wait_for_timeout(1500)
-	page.screenshot(path=f"{OUT}/{name}.png")
+	for i in range(4):
+		try:
+			page.wait_for_timeout(2500)
+			page.screenshot(path=f"{OUT}/{name}.png")
+			return
+		except Exception as e:
+			print("shot retry", name, i, str(e)[:80])
 
 def step(name, fn):
 	try:
@@ -31,7 +36,7 @@ def theme(page, t):
 	page.evaluate("t => document.documentElement.setAttribute('data-orbit-theme', t)", t)
 
 with sync_playwright() as p:
-	b = p.chromium.launch()
+	b = p.chromium.launch(args=["--disable-gpu", "--disable-dev-shm-usage"])
 	ctx = b.new_context(viewport={"width": 1400, "height": 850}); page = ctx.new_page(); page.set_default_timeout(90000); page.set_default_navigation_timeout(90000)
 	PREFIX = ["/app"]
 	def go(path):
@@ -42,7 +47,7 @@ with sync_playwright() as p:
 	page.fill("#login_email", "Administrator"); page.fill("#login_password", "admin"); page.press("#login_password", "Enter")
 	page.wait_for_timeout(9000); print("AFTER LOGIN URL", page.url)
 	PREFIX[0] = "/desk" if "/desk" in page.url else "/app"; print("PREFIX", PREFIX[0])
-	go(""); page.wait_for_timeout(6000); print("APP URL", page.url); shot(page, "after-login")
+	step("after-login", lambda: (go(""), page.wait_for_timeout(6000), print("APP URL", page.url), shot(page, "after-login")))
 
 	def themes():
 		go("/selling"); ready(page, "selling")
