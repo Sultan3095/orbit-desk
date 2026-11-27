@@ -33,3 +33,21 @@ class TestOrbitDeskApi(unittest.TestCase):
 			self.assertFalse(api.doctype_hover("user")["ok"])
 		finally:
 			frappe.set_user("Administrator")
+
+
+class TestDocsChat(unittest.TestCase):
+	def test_finds_english_doc(self):
+		from orbit_desk import chat
+		r = chat.ask("How do I create a sales invoice?")
+		self.assertTrue(r["found"]); self.assertIn("Sales Invoice", r["title"])
+
+	def test_finds_arabic_question(self):
+		from orbit_desk import chat
+		r = chat.ask("كيف أضيف موظف جديد")
+		self.assertTrue(r["found"]); self.assertIn("Employee", r["title"])
+
+	def test_not_found_is_plain(self):
+		from orbit_desk import chat
+		self.assertFalse(chat.ask("what is the weather in Cairo")["found"])
+		r = chat.ask("سعر الدولار اليوم")
+		self.assertFalse(r["found"]); self.assertIn("لم أجد", r["answer"])
