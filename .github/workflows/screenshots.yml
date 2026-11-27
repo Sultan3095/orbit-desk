@@ -9,7 +9,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        frappe: [version-15, version-16]
+        include:
+          - { frappe: version-15, python: '3.11', node: 20 }
+          - { frappe: version-16, python: '3.14', node: 24 }
     services:
       mariadb:
         image: mariadb:10.6
@@ -20,9 +22,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with: { python-version: ${{ matrix.python }} }
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: ${{ matrix.node }} }
       - name: Bench with ERPNext, HRMS, Orbit Desk
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq wkhtmltopdf libmariadb-dev >/dev/null
