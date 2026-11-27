@@ -83,8 +83,8 @@ with sync_playwright() as p:
 
 	def hover():
 		go("/crm"); ready(page, "crm")
-		for sel in ['a[href*="/lead"]', 'a[href*="/customer"]', '.desk-sidebar a[href*="/"]']:
-			el = page.query_selector(sel)
+		for sel in ['a[href*="/lead"]', 'a[href*="/customer"]', '.desk-sidebar a[href*="/"]', '.widget a[href*="/"]']:
+			el = next((e for e in page.query_selector_all(sel) if e.is_visible()), None)
 			if el:
 				el.hover(); page.wait_for_timeout(1500); shot(page, "hover-doctype"); break
 	step("hover", hover)
@@ -100,7 +100,7 @@ with sync_playwright() as p:
 		setlang(page, "ar")
 		go("/selling"); ready(page, "ar"); theme(page, "galaxy"); shot(page, "arabic-rtl-galaxy")
 		go("/crm"); ready(page, "ar2")
-		el = page.query_selector('a[href*="/lead"]') or page.query_selector('a[href*="/customer"]')
+		el = next((e for e in page.query_selector_all('a[href*="/lead"], a[href*="/customer"], .widget a[href*="/"]') if e.is_visible()), None)
 		if el: el.hover(); page.wait_for_timeout(1500); shot(page, "arabic-hover")
 	step("arabic", arabic)
 	def topbar():
