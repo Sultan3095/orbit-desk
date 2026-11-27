@@ -50,14 +50,20 @@ with sync_playwright() as p:
 	step("after-login", lambda: (go(""), page.wait_for_timeout(6000), print("APP URL", page.url), shot(page, "after-login")))
 
 	def themes():
-		go("/selling"); ready(page, "selling")
+		go("/selling")
+		try: ready(page, "selling")
+		except Exception as e: print("ready err", e)
+		page.wait_for_timeout(4000)
 		for t in THEMES:
-			theme(page, t); shot(page, f"home-{t}")
+			try:
+				theme(page, t); page.evaluate("window.scrollTo(0,0)"); shot(page, f"home-{t}")
+			except Exception as e: print("theme shot err", t, e)
 		theme(page, "orbit")
 	step("themes", themes)
 
 	def menu():
-		page.click("#od-theme > button"); shot(page, "theme-menu"); page.mouse.click(700, 600)
+		print("od-theme present:", page.query_selector("#od-theme") is not None, "html attr:", page.evaluate("document.documentElement.getAttribute('data-orbit-theme')"))
+		page.click("#od-theme > button", timeout=15000); page.wait_for_timeout(600); shot(page, "theme-menu"); page.mouse.click(700, 600)
 	step("menu", menu)
 
 	def hover():
@@ -71,7 +77,7 @@ with sync_playwright() as p:
 	def emp():
 		if not EMP:
 			print("no employee"); return
-		go(f"/employee/{EMP}"); page.wait_for_selector(".od-emp", timeout=60000); shot(page, "employee-overview")
+		go(f"/employee/{EMP}"); page.wait_for_selector(".od-emp", timeout=60000); page.evaluate("window.scrollTo(0,0)"); shot(page, "employee-overview")
 		theme(page, "galaxy-black"); shot(page, "employee-overview-galaxy-black")
 	step("employee", emp)
 

@@ -43,6 +43,11 @@ def fiscal_year():
 		fy.insert(ignore_permissions=True)
 
 
+def default_company():
+	frappe.db.set_single_value("Global Defaults", "default_company", "Orbit Trading Co.")
+	frappe.db.commit()
+
+
 def leads():
 	statuses = ["Open"] * 7 + ["Replied"] * 3 + ["Converted"] * 5 + ["Lost Quotation"] * 2
 	for i, st in enumerate(statuses):
@@ -83,6 +88,7 @@ def run():
 	safe("setup_complete", mark_setup_complete)
 	safe("company", company)
 	safe("fiscal_year", fiscal_year)
+	safe("default_company", default_company)
 	safe("leads", leads)
 	safe("customers", customers)
 	safe("employee", employee)

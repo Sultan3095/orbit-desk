@@ -119,8 +119,8 @@ html[data-orbit-theme] .desk-sidebar .standard-sidebar-item.selected {
 html[dir="rtl"][data-orbit-theme] .desk-sidebar .standard-sidebar-item.selected {
   background: linear-gradient(270deg, var(--od-glow), transparent); box-shadow: inset -3px 0 0 var(--od-accent);
 }
-.od-icon { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; flex: none; }
-.od-icon svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.od-icon { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; flex: none; }
+.od-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .od-icon[data-tone] { color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); transition: transform .2s var(--od-ease); }
 .standard-sidebar-item:hover .od-icon { transform: scale(1.12) rotate(-4deg); }
 .od-icon[data-tone="a"] { background: linear-gradient(135deg,#14c8c0,#0ea5a0); }
@@ -215,3 +215,35 @@ html[data-orbit-theme] body {
 html[data-orbit-theme] .dock, html[data-orbit-theme] #desk-dock { background: var(--od-surface); border-color: var(--od-border); }
 html[data-orbit-theme] .dock-item { color: var(--od-muted); }
 html[data-orbit-theme] .dock-item:hover { color: var(--od-text); background: var(--od-glow); }
+
+/* Frappe v16 design tokens (surface-*, ink-*, outline-*). Mapped to our tokens, so
+   v16 widgets, number cards and report cards follow the theme with no DOM selectors. */
+html[data-orbit-theme], html[data-orbit-theme] body {
+  --surface-base: var(--od-bg);
+  --surface-white: var(--od-surface);
+  --surface-cards: var(--od-surface);
+  --surface-modal: var(--od-surface);
+  --surface-menu-bar: var(--od-surface);
+  --surface-sidebar: var(--od-surface);
+  --surface-gray-1: var(--od-surface-2);
+  --surface-gray-2: var(--od-surface-2);
+  --surface-gray-3: var(--od-border);
+  --surface-gray-4: var(--od-border);
+  --ink-white: var(--od-text);
+  --ink-gray-1: var(--od-text);
+  --ink-gray-2: var(--od-text);
+  --ink-gray-3: var(--od-text);
+  --ink-gray-4: var(--od-muted);
+  --ink-gray-5: var(--od-muted);
+  --ink-gray-6: var(--od-text);
+  --ink-gray-7: var(--od-text);
+  --ink-gray-8: var(--od-text);
+  --ink-gray-9: var(--od-text);
+  --outline-gray-1: var(--od-border);
+  --outline-gray-2: var(--od-border);
+  --outline-gray-3: var(--od-border);
+  --outline-gray-4: var(--od-border);
+}
+html[data-orbit-theme] .widget, html[data-orbit-theme] .number-widget-box, html[data-orbit-theme] .widget.number-widget-box {
+  background-color: var(--od-surface); color: var(--od-text); }
+.od-emp { scroll-margin-top: 110px; }
