@@ -37,6 +37,12 @@ def company():
 		frappe.get_doc({"doctype": "Company", "company_name": "Orbit Trading Co.", "abbr": "OTC", "default_currency": "EGP", "country": "Egypt"}).insert()
 
 
+def fiscal_year():
+	if not frappe.db.exists("Fiscal Year", "2026"):
+		fy = frappe.get_doc({"doctype": "Fiscal Year", "year": "2026", "year_start_date": "2026-01-01", "year_end_date": "2026-12-31"})
+		fy.insert(ignore_permissions=True)
+
+
 def leads():
 	statuses = ["Open"] * 7 + ["Replied"] * 3 + ["Converted"] * 5 + ["Lost Quotation"] * 2
 	for i, st in enumerate(statuses):
@@ -76,6 +82,7 @@ def run():
 	frappe.set_user("Administrator")
 	safe("setup_complete", mark_setup_complete)
 	safe("company", company)
+	safe("fiscal_year", fiscal_year)
 	safe("leads", leads)
 	safe("customers", customers)
 	safe("employee", employee)

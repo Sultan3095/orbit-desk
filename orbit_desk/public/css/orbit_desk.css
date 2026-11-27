@@ -203,3 +203,15 @@ html[data-orbit-theme] .skeleton, html[data-orbit-theme] .list-loading { backgro
 .od-emp-facts { flex: 1; min-width: 260px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 18px; }
 .od-emp-facts small { display: block; color: var(--od-muted); font-size: 11px; }
 .od-emp-facts b { font-size: 13px; color: var(--od-text); font-weight: 600; word-break: break-word; }
+
+/* v16 dock + sidebar: Frappe exposes these as variables, so we only set tokens. */
+html[data-orbit-theme] body {
+  --desk-sidebar-bg: var(--od-surface);
+  --dock-bg: var(--od-surface);
+  --dock-ink: var(--od-muted);
+  --dock-ink-hover: var(--od-text);
+  --dock-ink-active: var(--od-accent);
+}
+html[data-orbit-theme] .dock, html[data-orbit-theme] #desk-dock { background: var(--od-surface); border-color: var(--od-border); }
+html[data-orbit-theme] .dock-item { color: var(--od-muted); }
+html[data-orbit-theme] .dock-item:hover { color: var(--od-text); background: var(--od-glow); }
