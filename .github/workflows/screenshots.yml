@@ -22,9 +22,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: ${{ matrix.python }} }
+        with:
+          python-version: '${{ matrix.python }}'
       - uses: actions/setup-node@v4
-        with: { node-version: ${{ matrix.node }} }
+        with:
+          node-version: '${{ matrix.node }}'
       - name: Bench with ERPNext, HRMS, Orbit Desk
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq wkhtmltopdf libmariadb-dev >/dev/null

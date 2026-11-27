@@ -19,9 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: ${{ matrix.python }} }
+        with:
+          python-version: '${{ matrix.python }}'
       - uses: actions/setup-node@v4
-        with: { node-version: ${{ matrix.node }} }
+        with:
+          node-version: '${{ matrix.node }}'
       - name: JS syntax
         run: for f in orbit_desk/public/js/*.js; do node --check "$f"; done
       - name: Bench
