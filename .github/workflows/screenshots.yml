@@ -1,7 +1,7 @@
 name: Screenshots
 on:
   push:
-    branches: [orbit-desk-theme]
+    branches: [orbit-desk-theme, orbit-desk-chatbot]
   workflow_dispatch:
 jobs:
   shots:
