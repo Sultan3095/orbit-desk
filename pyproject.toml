@@ -1,0 +1,15 @@
+[project]
+name = "orbit_desk"
+authors = [{ name = "Mahmoud Sultan", email = "mahmoudosama651@gmail.com" }]
+description = "Orbit Desk: a modern animated theme for ERPNext 15 and 16 with theme and AR/EN switch"
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = []
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=15.0.0,<17.0.0"

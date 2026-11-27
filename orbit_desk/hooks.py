@@ -1,0 +1,14 @@
+app_name = "orbit_desk"
+app_title = "Orbit Desk"
+app_publisher = "Mahmoud Sultan"
+app_description = "Modern animated desk theme with one-click theme and AR/EN switch"
+app_email = "mahmoudosama651@gmail.com"
+app_license = "gpl-3.0"
+
+# Plain files, no bundler step, so the same app loads on v15 and v16.
+app_include_css = ["/assets/orbit_desk/css/orbit_desk.css"]
+app_include_js = ["/assets/orbit_desk/js/icons.js", "/assets/orbit_desk/js/orbit_desk.js"]
+web_include_css = ["/assets/orbit_desk/css/orbit_desk.css", "/assets/orbit_desk/css/login.css"]
+web_include_js = ["/assets/orbit_desk/js/login.js"]
+
+boot_session = "orbit_desk.api.extend_boot"

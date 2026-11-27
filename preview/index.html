@@ -1,0 +1,52 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Orbit Desk preview (mock DOM, not a real ERPNext)</title>
+<link rel="stylesheet" href="../orbit_desk/public/css/orbit_desk.css">
+<style>
+ /* Mock of Frappe desk basics, only for the static preview */
+ body{margin:0;font:14px/1.45 "Segoe UI",Tahoma,Arial,sans-serif;font-family:"Noto Sans Arabic","Segoe UI",sans-serif}
+ header.navbar{height:48px;background:var(--navbar-bg);display:flex;align-items:center;padding:0 16px;position:sticky;top:0;z-index:50}
+ header.navbar .brand{font-weight:800;margin-inline-end:auto;display:flex;gap:8px;align-items:center} .navbar-nav{display:flex;list-style:none;margin:0;padding:0;align-items:center}
+ .shell{display:flex;min-height:calc(100vh - 48px)} .desk-sidebar{width:220px;background:var(--od-side);padding:10px;color:#d8e4f7}
+ .standard-sidebar-item{margin:2px 0;padding:0} .item-anchor{display:flex;gap:10px;align-items:center;padding:7px 10px;color:inherit;text-decoration:none}
+ .sidebar-item-icon{display:inline-flex} .main{flex:1;padding:20px 26px} .layout-main-section{max-width:1100px}
+ .page-head h3{margin:0 0 14px;font-size:22px} .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+ .widget{background:var(--card-bg);padding:16px;border-radius:12px} .widget .widget-title{font-weight:700;margin-bottom:6px}
+ .number-card .number{font-size:30px;font-weight:800;color:var(--od-accent)} a{color:inherit;text-decoration:none}
+ .btn{padding:6px 12px;border-radius:8px;border:1px solid var(--od-border);background:var(--od-surface-2);color:var(--od-text)} .btn-primary{border:0}
+ .link-item{display:block;padding:4px 0;color:var(--od-muted)}
+ .form-wrap{max-width:1100px}.form-layout{background:var(--card-bg);border-radius:12px;padding:16px;border:1px solid var(--od-border)}
+ .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row2 div{background:var(--od-surface-2);border-radius:8px;padding:10px;color:var(--od-muted)}
+</style></head><body>
+<header class="navbar"><span class="brand"><svg width="26" height="26" viewBox="0 0 120 120"><circle cx="60" cy="60" r="22" fill="#fff"/><ellipse cx="60" cy="60" rx="52" ry="22" fill="none" stroke="#1BA39C" stroke-width="7" transform="rotate(-25 60 60)"/><circle cx="104" cy="40" r="9" fill="#F2A93B"/></svg> ERPNext</span>
+<ul class="navbar-nav"><li class="nav-item"><button class="btn" title="Notifications">🔔</button></li><li class="nav-item"><button class="btn btn-primary">Add Sales Invoice</button></li></ul></header>
+<div class="shell"><aside class="desk-sidebar" id="sb"></aside><main class="main" id="main"></main></div>
+<script>
+const Q=new URLSearchParams(location.search), AR=Q.get('lang')==='ar', view=Q.get('view')||'home';
+document.documentElement.lang=AR?'ar':'en'; document.documentElement.dir=AR?'rtl':'ltr';
+const mods=[['home','Home','الرئيسية'],['accounting','Accounting','الحسابات'],['buying','Buying','المشتريات'],['selling','Selling','المبيعات'],['stock','Stock','المخزون'],['manufacturing','Manufacturing','التصنيع'],['assets','Assets','الأصول'],['projects','Projects','المشاريع'],['support','Support','الدعم'],['crm','CRM','العملاء'],['hr','People','الموظفين'],['payroll','Payroll','الرواتب'],['quality','Quality','الجودة'],['website','Website','الموقع'],['users','Users','المستخدمين'],['build','Build','البناء'],['integrations','Integrations','التكاملات'],['settings','ERPNext Settings','الإعدادات']];
+document.getElementById('sb').innerHTML=mods.map(m=>`<div class="standard-sidebar-item${m[0]===(Q.get('sel')||'selling')?' selected':''}"><a class="item-anchor" href="/app/${m[0]}"><span class="sidebar-item-icon"></span><span>${AR?m[2]:m[1]}</span></a></div>`).join('');
+const lbl=(a,b)=>AR?b:a;
+const home=`<div class="layout-main-section"><div class="page-head"><h3>${lbl('Selling','المبيعات')}</h3></div><div class="grid">
+<div class="widget number-card"><div class="widget-title">${lbl('Sales this month','مبيعات الشهر')}</div><div class="number">EGP 1,284,500</div></div>
+<div class="widget number-card"><div class="widget-title">${lbl('Open orders','أوامر مفتوحة')}</div><div class="number">128</div></div>
+<div class="widget number-card"><div class="widget-title">${lbl('Overdue invoices','فواتير متأخرة')}</div><div class="number">17</div></div>
+<div class="widget"><div class="widget-title">${lbl('Shortcuts','اختصارات')}</div><a class="link-item" href="/app/sales-invoice">${lbl('Sales Invoice','فاتورة مبيعات')}</a><a class="link-item" href="/app/sales-order">${lbl('Sales Order','أمر بيع')}</a><a class="link-item" href="/app/quotation">${lbl('Quotation','عرض سعر')}</a><a class="link-item" href="/app/customer">${lbl('Customer','عميل')}</a></div>
+<div class="widget"><div class="widget-title">${lbl('Reports','تقارير')}</div><a class="link-item" href="/app/query-report/Sales Analytics">${lbl('Sales Analytics','تحليل المبيعات')}</a><a class="link-item" href="#" title="${lbl('Open the full report list','افتح قائمة التقارير')}">${lbl('All reports','كل التقارير')}</a></div></div></div>`;
+const emp=`<div class="form-wrap"><div id="empmount"></div><div class="form-layout"><div class="row2"><div>First Name</div><div>Employee</div><div>Gender</div><div>Date of Birth</div></div></div></div>`;
+document.getElementById('main').innerHTML=view==='employee'?emp:home;
+// ---- frappe stub (preview only) ----
+const demo={'sales-invoice':{label:lbl('Sales Invoice','فاتورة مبيعات'),total:1248,open:312,closed:936,draft:9,today:14,last_modified:'2026-11-27 13:40:00'},'sales-order':{label:lbl('Sales Order','أمر بيع'),total:486,open:73,closed:413,draft:4,today:6,last_modified:'2026-11-27 10:02:00'}};
+window.__=s=>s; window.frappe={boot:{lang:AR?'ar':'en',orbit_desk:{theme:Q.get('theme')||'orbit',lang:AR?'ar':'en'}},
+ xcall:(m,a)=>Promise.resolve(m.endsWith('doctype_hover')?Object.assign({ok:true},demo[a.slug]||demo['sales-invoice']):{}),
+ utils:{escape_html:s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))},
+ datetime:{prettyDate:()=>AR?'منذ ساعة':'1 hour ago',str_to_user:s=>s},router:{on(){}},db:{get_value:()=>Promise.resolve({message:{employee_name:'Hana Mostafa'}})},
+ ui:{form:{on(dt,h){window.__formHandlers=h}}}};
+const _l=[];window.$=function(){return{on(e,f){f()}}};
+</script>
+<script src="../orbit_desk/public/js/icons.js"></script><script src="../orbit_desk/public/js/orbit_desk.js"></script>
+<script>
+if(view==='employee'){const doc={employee_name:'Ahmed El-Sayed',designation:'Senior Accountant',department:'Finance',status:'Active',company:'Orbit Trading Co.',branch:'Cairo HQ',date_of_joining:'2021-03-14',reports_to:'HR-EMP-00004',cell_number:'+20 100 123 4567',company_email:'ahmed@orbit.example',employment_type:'Full-time',employee_number:'E-0123',grade:'G4',image:Q.get('photo')==='1'?'photo.svg':''};
+ const wrap=$('#x');const el=document.getElementById('empmount');const layout={wrapper:{parent(){return{find(s){return{remove(){document.querySelectorAll('.od-emp').forEach(e=>e.remove())},filter(){return{find(){return{text(){}}}}}}}}},before(h){el.insertAdjacentHTML('afterend',h)}}};
+ window.__formHandlers.refresh({is_new:()=>false,doc,layout});}
+setTimeout(()=>{const h=Q.get('hover'); if(h){const a=document.querySelector(`a[href="/app/${h}"]`)||document.querySelector(`a[title]`); a.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));}
+ if(Q.get('open')){document.querySelector('#'+Q.get('open')+' > button').click();}},1200);
+</script></body></html>

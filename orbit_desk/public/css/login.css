@@ -1,0 +1,25 @@
+/* Login page: starfield, glass card, language switch. Uses Frappe's own login markup. */
+html[data-orbit-theme] body.web-page, html[data-orbit-theme] body[data-path="login"] { min-height: 100vh; }
+html[data-orbit-theme] .for-login, html[data-orbit-theme] .page-card, html[data-orbit-theme] .login-content .page-card {
+  background: color-mix(in srgb, var(--od-surface) 82%, transparent); border: 1px solid var(--od-border);
+  border-radius: 18px; box-shadow: var(--shadow-lg), 0 0 60px var(--od-glow); backdrop-filter: blur(14px);
+  animation: od-rise .55s var(--od-ease) both;
+}
+html[data-orbit-theme] .page-card .btn-primary { background: linear-gradient(135deg, var(--od-accent), var(--od-accent-2)); border: 0; color: var(--od-on-accent); }
+html[data-orbit-theme] .page-card .form-control { background: var(--od-surface-2); border-color: var(--od-border); color: var(--od-text); }
+html[data-orbit-theme] .page-card .form-control:focus { border-color: var(--od-accent); box-shadow: 0 0 0 3px var(--od-glow); }
+html[data-orbit-theme] .page-card-head h4 { color: var(--od-text); }
+#od-stars, #od-stars::after { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+#od-stars { background-image:
+  radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent 60%), radial-gradient(1px 1px at 30% 70%, #fff, transparent 60%),
+  radial-gradient(1.5px 1.5px at 55% 15%, var(--od-accent), transparent 60%), radial-gradient(1px 1px at 72% 48%, #fff, transparent 60%),
+  radial-gradient(2px 2px at 88% 80%, var(--od-accent), transparent 60%), radial-gradient(1px 1px at 8% 88%, #fff, transparent 60%),
+  radial-gradient(1px 1px at 92% 12%, #fff, transparent 60%), radial-gradient(1.5px 1.5px at 44% 90%, #fff, transparent 60%);
+  animation: od-twinkle 4s ease-in-out infinite alternate; opacity: .8; }
+#od-stars::after { content: ""; background: radial-gradient(500px 500px at 50% 40%, var(--od-glow), transparent 70%); }
+@keyframes od-twinkle { from { opacity: .45; } to { opacity: 1; } }
+.od-login-ctl { position: fixed; top: 16px; inset-inline-end: 16px; z-index: 5; display: flex; gap: 8px; }
+.od-login-ctl button { border: 1px solid var(--od-border); background: var(--od-surface); color: var(--od-text); height: 34px; padding: 0 14px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer; transition: box-shadow .18s, transform .18s var(--od-ease); }
+.od-login-ctl button:hover { box-shadow: 0 0 0 3px var(--od-glow); transform: translateY(-1px); }
+.od-login-ctl button[aria-pressed="true"] { background: var(--od-accent); color: var(--od-on-accent); border-color: transparent; }
+html[data-orbit-theme] .page-content-wrapper, html[data-orbit-theme] main.container { position: relative; z-index: 1; }
