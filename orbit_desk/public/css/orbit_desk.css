@@ -304,7 +304,7 @@ html.od-odoo { --navbar-height: 94px; }
 html.od-odoo .dock { top: 46px !important; height: calc(100vh - 46px) !important; }
 html.od-odoo:not(.od-show-sidebar) .layout-side-section, html.od-odoo:not(.od-show-sidebar) .desk-sidebar { display: none !important; }
 html.od-odoo:not(.od-show-sidebar) .layout-main-section-wrapper { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
-#od-floating { top: 3px; }
+html.od-odoo #od-floating { top: 5px; z-index: 1055; }
 .od-tb-side { border: 0; background: none; color: var(--od-muted); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; }
 .od-tb-side:hover { background: var(--od-surface-2); color: var(--od-text); }
 .od-tb-brand { display: flex; align-items: center; gap: 8px; text-decoration: none !important; color: var(--od-text) !important; font-weight: 800; margin-inline: 4px 10px; flex: none; }

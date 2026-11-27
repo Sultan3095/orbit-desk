@@ -113,16 +113,16 @@ with sync_playwright() as p:
 		box = page.query_selector("#od-tb-menu").bounding_box(); page.mouse.move(box["x"] + 40, box["y"] + 60); page.wait_for_timeout(800)
 		print("MENU STAYS OPEN", page.eval_on_selector("#od-tb-menu", "e => e.classList.contains('open')"))
 		shot(page, "topbar-hover")
-		page.mouse.move(700, 500); page.wait_for_timeout(900)
+		page.mouse.move(1300, 780); page.wait_for_timeout(1200)
 		print("MENU CLOSES", not page.eval_on_selector("#od-tb-menu", "e => e.classList.contains('open')"))
 	step("topbar", topbar)
 
 	def studio():
 		go("/orbit-theme-studio"); page.wait_for_selector(".frappe-control[data-fieldname='preset']", timeout=60000); page.wait_for_timeout(2000)
-		page.select_option("select[data-fieldname='preset']", "Sunset"); page.wait_for_timeout(1500)
+		page.select_option("[data-fieldname='preset'] select", "Sunset"); page.wait_for_timeout(1500)
 		acc = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--od-accent')"); print("STUDIO ACCENT AFTER SUNSET", acc.strip())
 		shot(page, "theme-studio-sunset")
-		page.select_option("select[data-fieldname='preset']", "Orbit"); page.wait_for_timeout(1000)
+		page.select_option("[data-fieldname='preset'] select", "Orbit"); page.wait_for_timeout(1000)
 	step("studio", studio)
 
 	def chat():
