@@ -5,8 +5,9 @@ import frappe
 def run():
 	frappe.set_user("Administrator")
 	frappe.db.set_single_value("System Settings", "setup_complete", 1)
-	for app in frappe.get_installed_apps():
-		frappe.db.set_global("setup_complete", 1) if False else None
+	for wt in ("Transit",):
+		if frappe.db.exists("DocType", "Warehouse Type") and not frappe.db.exists("Warehouse Type", wt):
+			frappe.get_doc({"doctype": "Warehouse Type", "name": wt}).insert(ignore_permissions=True)
 	if not frappe.db.exists("Company", "Orbit Trading Co."):
 		frappe.get_doc({"doctype": "Company", "company_name": "Orbit Trading Co.", "abbr": "OTC", "default_currency": "EGP", "country": "Egypt"}).insert()
 	statuses = ["Open"] * 7 + ["Replied"] * 3 + ["Converted"] * 5 + ["Lost Quotation"] * 2

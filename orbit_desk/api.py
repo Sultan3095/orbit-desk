@@ -70,29 +70,31 @@ def doctype_hover(slug):
 	if cached:
 		return cached
 
-	total = frappe.get_list(doctype, fields=["count(name) as c"])[0].c
-	out = {"ok": True, "doctype": doctype, "label": _(doctype), "total": total, "open": None, "closed": None, "draft": None}
+	# One permission-aware query, counted in Python. Works on v15 and v16 (v16 refuses SQL functions in fields).
+	cap = 10001
+	has_status = bool(meta.get_field("status")) and meta.get_field("status").fieldtype in ("Select", "Data")
+	fields = ["name", "docstatus", "creation", "modified"] + (["status"] if has_status else [])
+	rows = frappe.get_list(doctype, fields=fields, order_by="modified desc", limit_page_length=cap)
+	total = len(rows)
+	out = {"ok": True, "doctype": doctype, "label": _(doctype), "total": total, "capped": total >= cap, "open": None, "closed": None, "draft": None}
 
-	status_field = meta.get_field("status")
-	if status_field and status_field.fieldtype in ("Select", "Data"):
-		rows = frappe.get_list(doctype, fields=["status", "count(name) as c"], group_by="status")
-		closed = sum(r.c for r in rows if (r.status or "").strip().lower() in CLOSED_WORDS)
+	if has_status:
+		from collections import Counter
+
+		counts = Counter((r.get("status") or "").strip() for r in rows)
+		closed = sum(c for st, c in counts.items() if st.lower() in CLOSED_WORDS)
 		out["closed"], out["open"] = closed, total - closed
-		out["by_status"] = [{"status": r.status or "-", "count": r.c} for r in sorted(rows, key=lambda r: -r.c)[:4]]
+		out["by_status"] = [{"status": st or "-", "count": c} for st, c in counts.most_common(4)]
 	elif meta.is_submittable:
-		rows = frappe.get_list(doctype, fields=["docstatus", "count(name) as c"], group_by="docstatus")
-		by = {r.docstatus: r.c for r in rows}
-		out["draft"] = by.get(0, 0)
-		out["open"] = by.get(0, 0)
-		out["closed"] = by.get(1, 0) + by.get(2, 0)
-
+		out["draft"] = sum(1 for r in rows if r.get("docstatus") == 0)
+		out["open"] = out["draft"]
+		out["closed"] = total - out["draft"]
 	if meta.is_submittable and out["draft"] is None:
-		out["draft"] = frappe.get_list(doctype, filters={"docstatus": 0}, fields=["count(name) as c"])[0].c
+		out["draft"] = sum(1 for r in rows if r.get("docstatus") == 0)
 
 	today = frappe.utils.today()
-	out["today"] = frappe.get_list(doctype, filters={"creation": [">=", today]}, fields=["count(name) as c"])[0].c
-	last = frappe.get_list(doctype, fields=["modified"], order_by="modified desc", limit_page_length=1)
-	out["last_modified"] = str(last[0].modified) if last else None
+	out["today"] = sum(1 for r in rows if str(r.get("creation") or "") >= today)
+	out["last_modified"] = str(rows[0].modified) if rows else None
 
 	frappe.cache.set_value(cache_key, out, expires_in_sec=60)
 	return out
