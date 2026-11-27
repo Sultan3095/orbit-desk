@@ -1,6 +1,6 @@
 /* Login page: starfield, glass card, language switch. Uses Frappe's own login markup. */
 html[data-orbit-theme] body.web-page, html[data-orbit-theme] body[data-path="login"] { min-height: 100vh; }
-html[data-orbit-theme] .for-login, html[data-orbit-theme] .page-card, html[data-orbit-theme] .login-content .page-card {
+html[data-orbit-theme] .page-card {
   background: color-mix(in srgb, var(--od-surface) 82%, transparent); border: 1px solid var(--od-border);
   border-radius: 18px; box-shadow: var(--shadow-lg), 0 0 60px var(--od-glow); backdrop-filter: blur(14px);
   animation: od-rise .55s var(--od-ease) both;
@@ -23,3 +23,13 @@ html[data-orbit-theme] .page-card-head h4 { color: var(--od-text); }
 .od-login-ctl button:hover { box-shadow: 0 0 0 3px var(--od-glow); transform: translateY(-1px); }
 .od-login-ctl button[aria-pressed="true"] { background: var(--od-accent); color: var(--od-on-accent); border-color: transparent; }
 html[data-orbit-theme] .page-content-wrapper, html[data-orbit-theme] main.container { position: relative; z-index: 1; }
+
+/* Website navbar and social buttons on the login page */
+html[data-orbit-theme] .web-page .navbar, html[data-orbit-theme] header.navbar.navbar-light, html[data-orbit-theme] .navbar.bg-white {
+  background: color-mix(in srgb, var(--od-surface) 85%, transparent) !important; border-bottom: 1px solid var(--od-border); backdrop-filter: blur(10px); }
+html[data-orbit-theme] .navbar .nav-link, html[data-orbit-theme] .navbar .navbar-brand { color: var(--od-text); }
+html[data-orbit-theme] .btn-login-option, html[data-orbit-theme] .page-card .btn-default {
+  background: var(--od-surface-2); color: var(--od-text); border: 1px solid var(--od-border); }
+html[data-orbit-theme] .btn-login-option:hover { border-color: var(--od-accent); }
+html[data-orbit-theme] .page-card .text-muted, html[data-orbit-theme] .login-divider { color: var(--od-muted); }
+html[data-orbit-theme] .page-card a { color: var(--od-accent); }
