@@ -300,7 +300,8 @@ html.od-odoo #od-topbar { display: flex; align-items: center; gap: 6px; position
   background: var(--od-surface); border-bottom: 1px solid var(--od-border); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
 html.od-odoo body { padding-top: 46px; }
 html.od-odoo header.navbar, html.od-odoo .navbar.sticky-top { top: 46px; }
-html.od-odoo { --navbar-height: 94px; }
+html.od-odoo { --navbar-height: 46px; }
+html.od-odoo:has(header.navbar) { --navbar-height: 94px; }
 html.od-odoo .dock { top: 46px !important; height: calc(100vh - 46px) !important; }
 html.od-odoo:not(.od-show-sidebar) .layout-side-section, html.od-odoo:not(.od-show-sidebar) .desk-sidebar { display: none !important; }
 html.od-odoo:not(.od-show-sidebar) .layout-main-section-wrapper { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }

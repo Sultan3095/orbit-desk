@@ -8,8 +8,10 @@
 	let bar, nav, more, pages = [], cache = {}, openTimer, closeTimer, current = null, built = false;
 
 	function slug(s) { return (frappe.router && frappe.router.slug) ? frappe.router.slug(s) : String(s).toLowerCase().replace(/\s+/g, '-'); }
+	function push(path) { if (frappe.router && frappe.router.push_state) frappe.router.push_state(path); else window.location.assign(path); }
 	function go(item) {
 		closeMenu();
+		if (item.path) return push(item.path);
 		const t = item.type, to = item.to;
 		if (t === 'DocType') frappe.set_route(item.view === 'Tree' ? ['Tree', to] : slug(to));
 		else if (t === 'Report') frappe.set_route('query-report', to);
@@ -17,7 +19,34 @@
 		else if (t === 'Dashboard') frappe.set_route('dashboard-view', to);
 		else frappe.set_route(slug(to));
 	}
-	function open_workspace(name) { closeMenu(); frappe.set_route(slug(name)); }
+	function open_workspace(name) {
+		closeMenu();
+		if (v16()) { const ws = pages.find(p => p.name === name); const first = ws && ws.first; if (first) return push(first); return push('/desk/' + ((frappe.router && frappe.router.shell_slug) ? frappe.router.shell_slug(name) : slug(name))); }
+		frappe.set_route(slug(name));
+	}
+	/* Frappe 16 keeps its navigation in frappe.boot.module_sidebars (one entry per app or module), so we read that. */
+	function v16() { return !!(frappe.boot && frappe.boot.module_sidebars && frappe.ui && frappe.ui.sidebar_item && frappe.ui.sidebar_item.get_route); }
+	function v16_pages() {
+		const out = [], ms = frappe.boot.module_sidebars;
+		Object.keys(ms).forEach(shell => {
+			const items = v16_items(shell); if (!items.length) return;
+			out.push({ name: shell, title: shell, first: items[0].path });
+		});
+		return out;
+	}
+	function v16_items(shell) {
+		const entry = frappe.boot.module_sidebars[shell], res = []; let group = '';
+		((entry && entry.items) || []).forEach(it => {
+			if (it.type === 'Section Break') { group = it.label || ''; return; }
+			if (it.type === 'Spacer' || it.hidden || !it.link_to && !it.url) return;
+			let path = '';
+			try { path = frappe.ui.sidebar_item.get_route(it, false, shell) || ''; } catch (e) { path = ''; }
+			if (!path) return;
+			if (typeof path === 'object') path = path.path || '';
+			res.push({ label: it.label || it.link_to, group, path });
+		});
+		return res;
+	}
 
 	function menuEl() {
 		let m = document.getElementById('od-tb-menu');
@@ -51,6 +80,7 @@
 			menu.style.cssText = 'left:' + x + 'px;top:' + (r.bottom - 2) + 'px;width:' + w + 'px';
 			menu.classList.add('open');
 		};
+		if (v16() && !cache[ws.name]) cache[ws.name] = v16_items(ws.name);
 		if (cache[ws.name]) { render(menu, ws, cache[ws.name]); place(); return; }
 		menu.innerHTML = '<div class="od-tb-empty">' + (isAr() ? 'جارٍ التحميل...' : 'Loading...') + '</div>'; place();
 		frappe.xcall('orbit_desk.api.get_workspace_items', { name: ws.name }).then(items => {
@@ -98,7 +128,7 @@
 		more = document.createElement('a'); more.className = 'od-ws od-more'; more.tabIndex = 0; more.innerHTML = (isAr() ? 'المزيد' : 'More') + ' \u25be'; more.style.display = 'none';
 		more.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openMore(); }); more.addEventListener('mouseleave', scheduleClose);
 		let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 150); });
-		frappe.xcall('orbit_desk.api.get_workspaces').then(list => {
+		(v16() ? Promise.resolve(v16_pages()) : frappe.xcall('orbit_desk.api.get_workspaces')).then(list => {
 			pages = list || [];
 			pages.forEach(ws => {
 				const a = document.createElement('a'); a.className = 'od-ws'; a.tabIndex = 0; a.dataset.name = ws.name; a.textContent = ws.title; a.href = '#'; hookTab(a, ws); nav.appendChild(a);
