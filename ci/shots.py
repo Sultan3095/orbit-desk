@@ -36,9 +36,9 @@ with sync_playwright() as p:
 	page.goto(f"{BASE}/login"); shot(page, "login")
 	for t in ("galaxy-black", "light"):
 		theme(page, t); shot(page, f"login-{t}")
-	page.fill("#login_email", "Administrator"); page.fill("#login_password", "admin"); page.click(".btn-login")
-	page.wait_for_url("**/app**", timeout=60000)
-	page.wait_for_timeout(4000); shot(page, "after-login")
+	page.fill("#login_email", "Administrator"); page.fill("#login_password", "admin"); page.press("#login_password", "Enter")
+	page.wait_for_timeout(9000); print("AFTER LOGIN URL", page.url)
+	page.goto(f"{BASE}/app"); page.wait_for_timeout(4000); print("APP URL", page.url); shot(page, "after-login")
 
 	def themes():
 		page.goto(f"{BASE}/app/selling"); ready(page, "selling")

@@ -29,7 +29,8 @@ def ensure(doctype, name, **vals):
 
 def company():
 	if frappe.db.exists("DocType", "Warehouse Type"):
-		ensure("Warehouse Type", "Transit", warehouse_type_name="Transit") if frappe.get_meta("Warehouse Type").autoname != "Prompt" else None
+		if not frappe.db.exists("Warehouse Type", "Transit"):
+			frappe.get_doc({"doctype": "Warehouse Type", "name": "Transit"}).insert(ignore_permissions=True)
 	if not frappe.db.exists("Company", "Orbit Trading Co."):
 		frappe.get_doc({"doctype": "Company", "company_name": "Orbit Trading Co.", "abbr": "OTC", "default_currency": "EGP", "country": "Egypt"}).insert()
 
