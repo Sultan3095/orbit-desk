@@ -56,11 +56,11 @@
 	document.addEventListener('click', () => document.querySelectorAll('.od-ctl.open').forEach(x => x.classList.remove('open')));
 
 	/* ---------- module icons ---------- */
-	function slugOf(a) { const m = (a.getAttribute('href') || '').match(/\/app\/([^/?#]+)/); return m ? decodeURIComponent(m[1]) : ''; }
+	function slugOf(a) { const m = (a.getAttribute('href') || '').match(/\/(?:app|desk)\/([^/?#]+)/); return m ? decodeURIComponent(m[1]) : ''; }
 	function decorateSidebar() {
 		document.querySelectorAll('.desk-sidebar .standard-sidebar-item, .desk-sidebar .sidebar-item-container').forEach(item => {
 			if (item.dataset.odIcon) return;
-			const a = item.querySelector('a[href*="/app/"]'); if (!a) return;
+			const a = item.querySelector('a[href*="/app/"], a[href*="/desk/"]'); if (!a) return;
 			const holder = item.querySelector('.sidebar-item-icon') || item.querySelector('.item-anchor');
 			if (!holder) return;
 			item.dataset.odIcon = '1';
@@ -112,8 +112,8 @@
 		return h;
 	}
 	function doctypeLink(el) {
-		const a = el.closest('a[href*="/app/"]'); if (!a) return null;
-		const m = a.getAttribute('href').match(/\/app\/([^/?#]+)(?:\/([^/?#]*))?/); if (!m) return null;
+		const a = el.closest('a[href*="/app/"], a[href*="/desk/"]'); if (!a) return null;
+		const m = a.getAttribute('href').match(/\/(?:app|desk)\/([^/?#]+)(?:\/([^/?#]*))?/); if (!m) return null;
 		// Only list links (/app/sales-invoice) or workspace tiles; skip records and special routes.
 		if (m[2] && m[2] !== 'view' && m[2] !== 'list') return null;
 		if (/^(home|workspace|dashboard|dashboard-view|query-report|report|page)$/.test(m[1])) return null;

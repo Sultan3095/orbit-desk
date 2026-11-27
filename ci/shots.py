@@ -32,16 +32,20 @@ def theme(page, t):
 
 with sync_playwright() as p:
 	b = p.chromium.launch()
-	ctx = b.new_context(viewport={"width": 1400, "height": 850}); page = ctx.new_page()
+	ctx = b.new_context(viewport={"width": 1400, "height": 850}); page = ctx.new_page(); page.set_default_timeout(90000); page.set_default_navigation_timeout(90000)
+	PREFIX = ["/app"]
+	def go(path):
+		page.goto(BASE + PREFIX[0] + path, wait_until="domcontentloaded")
 	page.goto(f"{BASE}/login"); shot(page, "login")
 	for t in ("galaxy-black", "light"):
 		theme(page, t); shot(page, f"login-{t}")
 	page.fill("#login_email", "Administrator"); page.fill("#login_password", "admin"); page.press("#login_password", "Enter")
 	page.wait_for_timeout(9000); print("AFTER LOGIN URL", page.url)
-	page.goto(f"{BASE}/app"); page.wait_for_timeout(4000); print("APP URL", page.url); shot(page, "after-login")
+	PREFIX[0] = "/desk" if "/desk" in page.url else "/app"; print("PREFIX", PREFIX[0])
+	go(""); page.wait_for_timeout(6000); print("APP URL", page.url); shot(page, "after-login")
 
 	def themes():
-		page.goto(f"{BASE}/app/selling"); ready(page, "selling")
+		go("/selling"); ready(page, "selling")
 		for t in THEMES:
 			theme(page, t); shot(page, f"home-{t}")
 		theme(page, "orbit")
@@ -52,8 +56,8 @@ with sync_playwright() as p:
 	step("menu", menu)
 
 	def hover():
-		page.goto(f"{BASE}/app/crm"); ready(page, "crm")
-		for sel in ['a[href*="/app/lead"]', 'a[href*="/app/customer"]', '.desk-sidebar a[href*="/app/"]']:
+		go("/crm"); ready(page, "crm")
+		for sel in ['a[href*="/lead"]', 'a[href*="/customer"]', '.desk-sidebar a[href*="/"]']:
 			el = page.query_selector(sel)
 			if el:
 				el.hover(); page.wait_for_timeout(1500); shot(page, "hover-doctype"); break
@@ -62,15 +66,15 @@ with sync_playwright() as p:
 	def emp():
 		if not EMP:
 			print("no employee"); return
-		page.goto(f"{BASE}/app/employee/{EMP}"); page.wait_for_selector(".od-emp", timeout=60000); shot(page, "employee-overview")
+		go(f"/employee/{EMP}"); page.wait_for_selector(".od-emp", timeout=60000); shot(page, "employee-overview")
 		theme(page, "galaxy-black"); shot(page, "employee-overview-galaxy-black")
 	step("employee", emp)
 
 	def arabic():
 		page.evaluate("frappe.xcall('orbit_desk.api.set_language', {lang: 'ar'})"); page.wait_for_timeout(1500)
-		page.goto(f"{BASE}/app/selling"); ready(page, "ar"); theme(page, "galaxy"); shot(page, "arabic-rtl-galaxy")
-		page.goto(f"{BASE}/app/crm"); ready(page, "ar2")
-		el = page.query_selector('a[href*="/app/lead"]') or page.query_selector('a[href*="/app/customer"]')
+		go("/selling"); ready(page, "ar"); theme(page, "galaxy"); shot(page, "arabic-rtl-galaxy")
+		go("/crm"); ready(page, "ar2")
+		el = page.query_selector('a[href*="/lead"]') or page.query_selector('a[href*="/customer"]')
 		if el: el.hover(); page.wait_for_timeout(1500); shot(page, "arabic-hover")
 	step("arabic", arabic)
 	b.close()
