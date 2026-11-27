@@ -106,7 +106,10 @@ with sync_playwright() as p:
 	def topbar():
 		setlang(page, "en"); go("/selling"); page.wait_for_selector("#od-topbar .od-ws", state="attached", timeout=60000); page.wait_for_timeout(2500)
 		names = page.eval_on_selector_all("#od-topbar .od-ws", "e => e.map(x => x.textContent)"); print("TOPBAR WORKSPACES", len(names), names[:12])
-		ws = page.query_selector('#od-topbar .od-ws[data-name="Selling"]') or page.query_selector('#od-topbar .od-ws:not(.od-more)')
+		ws = None
+		for cand in page.query_selector_all('#od-topbar .od-ws:not(.od-more)'):
+			if cand.is_visible(): ws = cand; break
+		print("HOVER TARGET", ws.get_attribute("data-name"))
 		ws.hover(); page.wait_for_timeout(1800)
 		items = page.eval_on_selector_all("#od-tb-menu a", "e => e.map(x => x.textContent)"); print("TOPBAR MENU", len(items), items[:10])
 		# move the pointer across the gap into the menu: it must stay open
