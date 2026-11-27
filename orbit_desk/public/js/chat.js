@@ -28,7 +28,7 @@
 			add('me', esc(q)); const wait = add('bot dim', esc(t('think')));
 			frappe.xcall('orbit_desk.chat.ask', { question: q, lang: isAr() ? 'ar' : 'en' }).then(r => {
 				wait.remove();
-				let h = esc(r.answer).replace(/\n/g, '<br>');
+				let h; if (r.found) { const i = r.answer.indexOf('\n'); h = '<span class="od-lead">' + esc(r.answer.slice(0, i)) + '</span><div class="od-ans">' + esc(r.answer.slice(i + 1)).replace(/\n/g, '<br>') + '</div>'; } else h = esc(r.answer);
 				if (r.found && r.sources && r.sources.length) h += '<div class="od-src"><small>' + esc(t('src')) + '</small>' + r.sources.map(s => '<a target="_blank" rel="noopener" href="' + esc(s.url) + '">' + esc(s.module) + ' \u00b7 ' + esc(s.title) + '</a>').join('') + '</div>';
 				add('bot' + (r.found ? '' : ' none'), h);
 			}).catch(() => { wait.remove(); add('bot none', esc(t('err'))); });

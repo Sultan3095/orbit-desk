@@ -270,3 +270,13 @@ html[data-orbit-theme] .widget, html[data-orbit-theme] .number-widget-box, html[
 .od-chat-form button { border: 0; border-radius: 10px; padding: 0 14px; font-weight: 700; cursor: pointer; background: var(--od-accent); color: var(--od-on-accent, #fff); }
 @media (prefers-reduced-motion: reduce) { #od-chat-btn, .od-msg { animation: none; } }
 #od-floating { position: fixed; inset-inline-end: 14px; top: 8px; z-index: 1030; display: flex; gap: 2px; padding: 4px 6px; border-radius: 999px; background: var(--od-surface); border: 1px solid var(--od-border); box-shadow: var(--shadow-md); }
+html[data-orbit-theme], html[data-orbit-theme] body {
+  --surface-elevation-1: var(--od-surface);
+  --surface-elevation-2: var(--od-surface-2);
+  --surface-elevation-3: var(--od-surface-2);
+  --surface-selected: var(--od-surface-2);
+}
+html[data-orbit-theme] .active-sidebar { background: var(--od-surface-2); box-shadow: inset 3px 0 0 var(--od-accent); }
+html[data-orbit-theme] .active-sidebar .item-anchor, html[data-orbit-theme] .active-sidebar .sidebar-item-label { color: var(--od-text); }
+.od-msg .od-ans { direction: ltr; text-align: left; unicode-bidi: plaintext; }
+.od-msg .od-lead { display: block; margin-bottom: 4px; color: var(--od-muted); font-size: 12px; }
