@@ -76,6 +76,9 @@ def _load():
 		return _IDX
 	p = os.path.join(os.path.dirname(__file__), "docs_index", "en.json")
 	docs = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else []
+	for n, d in enumerate(docs): d["i"] = n
+	ap = os.path.join(os.path.dirname(__file__), "docs_index", "ar.json")
+	_IDX["ar"] = json.load(open(ap, encoding="utf-8")) if os.path.exists(ap) else {}
 	df, lens, toks = {}, [], []
 	for d in docs:
 		tk = tokens(d["t"] + " " + d["t"] + " " + d["m"] + " " + d["x"])
@@ -134,6 +137,11 @@ def ask(question, lang=None):
 	if not hits:
 		return {"found": False, "answer": "لم أجد إجابة عن هذا السؤال في التوثيق." if ar else "I did not find anything about this in the documentation."}
 	top = hits[0][1]
+	tr = _IDX.get("ar", {}).get(str(top.get("i"))) if ar else None
+	if tr:
+		note = "الشرح من التوثيق الرسمي (ترجمة آلية قد تحتوي على أخطاء، والأصل بالإنجليزية في المصدر):"
+		return {"found": True, "translated": True, "answer": note + "\n" + tr["x"], "module": top["m"], "title": tr["t"],
+			"sources": [{"title": h["t"], "module": h["m"], "url": h["u"]} for _, h in hits]}
 	note = "الشرح من التوثيق الرسمي (بالإنجليزية):" if ar else "From the official documentation:"
 	return {"found": True, "answer": note + "\n" + top["x"], "module": top["m"], "title": top["t"],
 		"sources": [{"title": h["t"], "module": h["m"], "url": h["u"]} for _, h in hits]}
