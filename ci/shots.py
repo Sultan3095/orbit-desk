@@ -89,7 +89,7 @@ with sync_playwright() as p:
 			el = next((e for e in page.query_selector_all(sel) if e.is_visible() and e.bounding_box() and e.bounding_box()["y"] > 50), None)
 			if el:
 				el.hover(); page.wait_for_timeout(2000)
-				print("HOVERCARD", tag, sel, bool(page.query_selector("#od-pop.show, #od-pop")))
+				print("HOVERCARD", tag, sel, "DOCS", page.evaluate("document.querySelectorAll('#od-pop .od-doc').length"), "NEWBTN", page.evaluate("!!document.querySelector('#od-pop .od-new')"))
 				shot(page, tag); return True
 		print("HOVER no link", tag)
 		# v16 workspace pages link to reports; use the sidebar (restored with the top-bar button) instead
@@ -99,7 +99,7 @@ with sync_playwright() as p:
 			el = next((e for e in page.query_selector_all(sel) if e.is_visible()), None)
 			if el:
 				el.hover(); page.mouse.move(el.bounding_box()["x"] + 30, el.bounding_box()["y"] + 12); page.wait_for_timeout(3500)
-				print("HOVERCARD", tag, "sidebar", sel, "POP", page.evaluate("() => { const p = document.querySelector('#od-pop'); return p ? [p.className, p.innerText.slice(0, 80), JSON.stringify(p.getBoundingClientRect())] : null; }")); shot(page, tag); break
+				print("HOVERCARD", tag, "sidebar", sel, "DOCS", page.evaluate("document.querySelectorAll('#od-pop .od-doc').length"), "NEWBTN", page.evaluate("!!document.querySelector('#od-pop .od-new')"), "POP", page.evaluate("() => { const p = document.querySelector('#od-pop'); return p ? [p.className, p.innerText.slice(0, 80), JSON.stringify(p.getBoundingClientRect())] : null; }")); shot(page, tag); break
 		page.mouse.move(700, 500); page.click("#od-topbar .od-tb-side"); page.wait_for_timeout(500)
 		return False
 	def hover():
@@ -144,6 +144,48 @@ with sync_playwright() as p:
 		page.click("#od-topbar .od-tb-side"); page.wait_for_timeout(800); again = shown()
 		print("SIDEBAR BUTTON hidden-by-default", not before, "restored", after, "hidden-again", not again)
 	step("sidebtn", sidebtn)
+
+	def keys():
+		setlang(page, "en"); go("/selling"); page.wait_for_selector("#od-topbar .od-ws", state="attached", timeout=60000); page.wait_for_timeout(2500)
+		cur = lambda: page.evaluate("document.documentElement.getAttribute('data-orbit-theme')")
+		theme(page, "orbit"); page.wait_for_timeout(300)
+		page.keyboard.press("Alt+Shift+T"); page.wait_for_timeout(700); a = cur()
+		page.keyboard.press("Alt+Shift+T"); page.wait_for_timeout(700); b = cur()
+		page.keyboard.press("Alt+Shift+Digit4"); page.wait_for_timeout(900); c = cur(); shot(page, "shortcut-light")
+		print("SHORTCUT cycle", a, b, "digit4", c, "OK" if (a, b, c) == ("galaxy", "galaxy-black", "light") else "FAIL")
+		# per-user: choice is saved on the server, survives a reload with browser storage cleared
+		page.wait_for_timeout(1500); page.evaluate("localStorage.clear()"); page.reload(wait_until="domcontentloaded"); page.wait_for_selector("#od-topbar .od-ws", state="attached", timeout=60000); page.wait_for_timeout(2000)
+		print("THEME PERSIST after reload", cur(), "OK" if cur() == "light" else "FAIL")
+		theme(page, "orbit")
+		page.keyboard.press("Alt+Shift+Digit1")
+	step("keys", keys)
+
+	def cardclick():
+		setlang(page, "en"); go("/selling"); page.wait_for_selector("#od-topbar .od-ws", state="attached", timeout=60000); page.wait_for_timeout(2500)
+		def find():
+			return next((e for e in page.query_selector_all('a[href$="/customer"]') if e.is_visible() and e.bounding_box() and e.bounding_box()["y"] > 50), None)
+		el = find()
+		if not el:
+			page.click("#od-topbar .od-tb-side"); page.wait_for_timeout(1500); el = find()
+		el.hover(); page.wait_for_timeout(2500)
+		docs = page.query_selector_all("#od-pop .od-doc"); print("CARD DOCS", len(docs), [d.inner_text().split("\n")[0] for d in docs])
+		page.hover("#od-pop .od-new"); page.wait_for_timeout(600)
+		print("CARD STAYS OPEN on pointer", page.evaluate("document.querySelector('#od-pop').classList.contains('show')"))
+		shot(page, "card-new-hover")
+		page.click("#od-pop .od-new"); page.wait_for_timeout(3000)
+		print("NEW BUTTON ROUTE", page.url, "OK" if "customer" in page.url and "new" in page.url else "FAIL")
+		go("/selling"); page.wait_for_timeout(2500)
+		el = find()
+		if not el:
+			page.click("#od-topbar .od-tb-side"); page.wait_for_timeout(1500); el = find()
+		el.hover(); page.wait_for_timeout(2500); page.hover("#od-pop .od-doc"); page.wait_for_timeout(300); page.click("#od-pop .od-doc"); page.wait_for_timeout(3000)
+		print("DOC CLICK ROUTE", page.url, "OK" if "/customer/" in page.url else "FAIL")
+		setlang(page, "ar"); go("/selling"); page.wait_for_selector("#od-topbar .od-ws", state="attached", timeout=60000); page.wait_for_timeout(2500)
+		el = find()
+		if not el:
+			page.click("#od-topbar .od-tb-side"); page.wait_for_timeout(1500); el = find()
+		el.hover(); page.wait_for_timeout(2500); shot(page, "card-ar"); setlang(page, "en")
+	step("cardclick", cardclick)
 
 	def studio():
 		go("/orbit-theme-studio"); page.wait_for_selector(".frappe-control[data-fieldname='preset']", timeout=60000); page.wait_for_timeout(2000)

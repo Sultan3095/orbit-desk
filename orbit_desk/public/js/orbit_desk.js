@@ -2,7 +2,7 @@
 (function () {
 	const THEMES = [['orbit', 'Orbit'], ['galaxy', 'Galaxy'], ['galaxy-black', 'Galaxy Black'], ['light', 'Light'], ['dark', 'Dark']];
 	const AR = { Orbit: 'أوربت', Galaxy: 'المجرة', 'Galaxy Black': 'المجرة السوداء', Light: 'فاتح', Dark: 'داكن', Theme: 'المظهر', Open: 'مفتوح', Closed: 'مغلق', Draft: 'مسودة',
-		Total: 'الإجمالي', Today: 'اليوم', 'Last change': 'آخر تعديل', Loading: 'جارٍ التحميل' };
+		Total: 'الإجمالي', Today: 'اليوم', 'Last change': 'آخر تعديل', Loading: 'جارٍ التحميل', New: 'جديد', 'Latest documents': 'آخر المستندات', 'No documents yet': 'لا توجد مستندات بعد', 'Theme changed': 'تم تغيير المظهر', 'Shortcut: Alt+Shift+T': 'اختصار: Alt+Shift+T' };
 	const isAr = () => (frappe.boot.orbit_desk && frappe.boot.orbit_desk.lang || frappe.boot.lang) === 'ar';
 	const t = (s) => (isAr() && AR[s]) || s;
 
@@ -19,6 +19,17 @@
 		frappe.xcall('orbit_desk.api.set_theme', { theme }).catch(() => {});
 		renderMenus();
 	}
+	/* Keyboard: Alt+Shift+T cycles themes, Alt+Shift+1..5 picks one. Uses e.code so it works on any keyboard layout, Arabic included. */
+	document.addEventListener('keydown', (e) => {
+		if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey) return;
+		let next = null; const cur = document.documentElement.getAttribute('data-orbit-theme');
+		if (e.code === 'KeyT') { const i = THEMES.findIndex(x => x[0] === cur); next = THEMES[(i + 1) % THEMES.length][0]; }
+		else { const m = /^Digit([1-5])$/.exec(e.code); if (m) next = THEMES[+m[1] - 1][0]; }
+		if (!next) return;
+		e.preventDefault(); setTheme(next);
+		const name = t(THEMES.find(x => x[0] === next)[1]);
+		if (frappe.show_alert) frappe.show_alert({ message: t('Theme changed') + ': ' + name, indicator: 'green' }, 2);
+	});
 	function setLang(lang) {
 		frappe.xcall('orbit_desk.api.set_language', { lang }).then(() => location.reload());
 	}
@@ -45,6 +56,7 @@
 		['od-theme', 'od-lang'].forEach(id => { const o = document.getElementById(id); if (o) o.remove(); });
 		const cur = document.documentElement.getAttribute('data-orbit-theme');
 		const themeCtl = control('od-theme', t('Theme'), THEMES.map(([v, n]) => [v, t(n), true]), setTheme, cur);
+		themeCtl.querySelector('button').title = t('Shortcut: Alt+Shift+T');
 		const lang = isAr() ? 'ar' : 'en';
 		const langCtl = control('od-lang', lang === 'ar' ? 'العربية' : 'English', [['en', 'English'], ['ar', 'العربية']], setLang, lang);
 		let anchor = document.querySelector('header.navbar .navbar-nav') || document.querySelector('header.navbar .container');
@@ -95,7 +107,15 @@
 
 	/* ---------- hover popups ---------- */
 	let pop, timer, hideTimer, cache = {}, tipEl = null;
-	function ensurePop() { if (!pop) { pop = document.createElement('div'); pop.id = 'od-pop'; document.body.appendChild(pop); } return pop; }
+	function ensurePop() {
+		if (!pop) {
+			pop = document.createElement('div'); pop.id = 'od-pop'; document.body.appendChild(pop);
+			// The card stays open while the pointer is on it, so documents and the New button can be clicked.
+			pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+			pop.addEventListener('mouseleave', () => { if (!pop.classList.contains('tip')) softHide(); });
+		}
+		return pop;
+	}
 	function place(target) {
 		const r = target.getBoundingClientRect(), p = ensurePop(), pw = p.offsetWidth, ph = p.offsetHeight;
 		let x = isAr() ? r.left - pw - 10 : r.right + 10;
@@ -105,7 +125,13 @@
 		p.style.left = x + 'px'; p.style.top = y + 'px';
 	}
 	function show(target, inner, tip) { const p = ensurePop(); p.className = tip ? 'tip' : ''; p.innerHTML = '<div class="od-card">' + inner + '</div>'; place(target); requestAnimationFrame(() => { p.classList.add('show'); p.querySelectorAll('.od-bar i').forEach(i => i.style.width = i.dataset.w); }); }
-	function hide() { clearTimeout(timer); if (pop) pop.classList.remove('show'); tipEl = null; }
+	function hide() { clearTimeout(timer); clearTimeout(hideTimer); if (pop) pop.classList.remove('show'); tipEl = null; }
+	function wireCard(d) {
+		const p = ensurePop();
+		p.querySelectorAll('.od-doc').forEach(a => { a.onclick = (ev) => { ev.preventDefault(); const r = d.recent[+a.dataset.i]; hide(); frappe.set_route('Form', d.doctype, r.name); }; });
+		const nb = p.querySelector('.od-new'); if (nb) nb.onclick = () => { hide(); frappe.new_doc(d.doctype); };
+	}
+	function softHide() { clearTimeout(hideTimer); hideTimer = setTimeout(hide, 260); }
 	const esc = (s) => frappe.utils.escape_html(String(s == null ? '' : s));
 	function card(d) {
 		const tot = d.total || 0, o = d.open, c = d.closed;
@@ -116,6 +142,11 @@
 		if (d.draft != null && d.draft !== o) h += '<div class="od-row"><span class="od-k d">' + t('Draft') + '</span><b>' + d.draft.toLocaleString() + '</b></div>';
 		h += '<div class="od-row"><span class="od-k">' + t('Today') + '</span><b>+' + (d.today || 0) + '</b></div>';
 		if (d.last_modified) h += '<div class="od-row"><span class="od-k c">' + t('Last change') + '</span><b>' + esc(frappe.datetime.prettyDate(d.last_modified, true)) + '</b></div>';
+		h += '<div class="od-recent"><div class="od-rt">' + t('Latest documents') + '</div>';
+		if (d.recent && d.recent.length) d.recent.forEach((r, i) => { h += '<a class="od-doc" data-i="' + i + '" href="#"><span class="od-dn">' + esc(r.title) + '</span><span class="od-dt">' + esc(frappe.datetime.prettyDate(r.modified, true)) + '</span></a>'; });
+		else h += '<div class="od-none">' + t('No documents yet') + '</div>';
+		h += '</div>';
+		if (d.can_create) h += '<button type="button" class="od-new">+ ' + t('New') + '</button>';
 		return h;
 	}
 	function doctypeLink(el) {
@@ -141,11 +172,11 @@
 		if (dt) {
 			timer = setTimeout(() => {
 				const hit = cache[dt.slug];
-				if (hit && Date.now() - hit.t < 60000) return hit.d.ok && show(target, card(hit.d));
+				if (hit && Date.now() - hit.t < 60000) { if (hit.d.ok) { show(target, card(hit.d)); wireCard(hit.d); } return; }
 				show(target, '<div class="od-load">' + t('Loading') + '...</div>', true);
 				frappe.xcall('orbit_desk.api.doctype_hover', { slug: dt.slug }).then(d => {
 					cache[dt.slug] = { d, t: Date.now() };
-					if (tipEl !== target) return; d.ok ? show(target, card(d)) : hide();
+					if (tipEl !== target) return; if (d.ok) { show(target, card(d)); wireCard(d); } else hide();
 				}).catch(hide);
 			}, 280);
 		} else if (tipSrc) {
@@ -154,8 +185,8 @@
 			timer = setTimeout(() => show(tipSrc, esc(text), true), 350);
 		}
 	});
-	document.addEventListener('mouseout', (e) => { if (tipEl && !tipEl.contains(e.relatedTarget)) hide(); });
-	document.addEventListener('scroll', hide, true); document.addEventListener('mousedown', hide);
+	document.addEventListener('mouseout', (e) => { if (tipEl && !tipEl.contains(e.relatedTarget) && !(pop && pop.contains(e.relatedTarget))) softHide(); });
+	document.addEventListener('scroll', hide, true); document.addEventListener('mousedown', (e) => { if (pop && pop.contains(e.target)) return; hide(); });
 
 	/* ---------- Employee Overview ---------- */
 	function yearsSince(d) { if (!d) return ''; const ms = Date.now() - new Date(d).getTime(); const y = Math.floor(ms / 31557600000), m = Math.floor((ms % 31557600000) / 2629800000); return (y ? y + (isAr() ? ' سنة ' : 'y ') : '') + m + (isAr() ? ' شهر' : 'm'); }

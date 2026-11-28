@@ -14,6 +14,8 @@ CLOSED_WORDS = {
 	"to bill and delivered", "done", "converted", "lapsed", "ordered", "partially ordered",
 }
 
+RECENT_COUNT = 5
+
 
 def extend_boot(bootinfo):
 	user = frappe.session.user
@@ -119,6 +121,14 @@ def set_theme(theme):
 
 
 @frappe.whitelist()
+def reset_theme():
+	"""Drop this user's own choice; they follow the site default (Theme Studio base theme) again."""
+	frappe.defaults.clear_user_default(PREF_KEY)
+	studio = _studio()
+	return studio.get("base_theme") if studio.get("base_theme") in THEMES else DEFAULT_THEME
+
+
+@frappe.whitelist()
 def set_language(lang):
 	if lang not in ("en", "ar"):
 		frappe.throw(_("Unsupported language"))
@@ -159,7 +169,8 @@ def doctype_hover(slug):
 	# One permission-aware query, counted in Python. Works on v15 and v16 (v16 refuses SQL functions in fields).
 	cap = 10001
 	has_status = bool(meta.get_field("status")) and meta.get_field("status").fieldtype in ("Select", "Data")
-	fields = ["name", "docstatus", "creation", "modified"] + (["status"] if has_status else [])
+	title_field = meta.title_field if meta.title_field and meta.title_field in meta.get_valid_columns() else None
+	fields = ["name", "docstatus", "creation", "modified"] + (["status"] if has_status else []) + ([title_field] if title_field and title_field != "name" else [])
 	rows = frappe.get_list(doctype, fields=fields, order_by="modified desc", limit_page_length=cap)
 	total = len(rows)
 	out = {"ok": True, "doctype": doctype, "label": _(doctype), "total": total, "capped": total >= cap, "open": None, "closed": None, "draft": None}
@@ -181,6 +192,12 @@ def doctype_hover(slug):
 	today = frappe.utils.today()
 	out["today"] = sum(1 for r in rows if str(r.get("creation") or "") >= today)
 	out["last_modified"] = str(rows[0].modified) if rows else None
+	# Latest documents for the card (5), plus whether this user may create a new one.
+	out["recent"] = [
+		{"name": r.get("name"), "title": (r.get(title_field) if title_field else None) or r.get("name"), "modified": str(r.get("modified")), "status": r.get("status") if has_status else None}
+		for r in rows[:RECENT_COUNT]
+	]
+	out["can_create"] = bool(frappe.has_permission(doctype, "create"))
 
 	frappe.cache.set_value(cache_key, out, expires_in_sec=60)
 	return out

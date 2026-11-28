@@ -24,6 +24,28 @@ class TestOrbitDeskApi(unittest.TestCase):
 		self.assertTrue(d["ok"])
 		self.assertGreaterEqual(d["total"], 1)
 
+	def test_hover_has_five_recent_and_create_flag(self):
+		frappe.set_user("Administrator")
+		d = api.doctype_hover("user")
+		self.assertTrue(1 <= len(d["recent"]) <= 5)
+		self.assertTrue(all(r["name"] and r["title"] for r in d["recent"]))
+		self.assertTrue(d["can_create"])
+
+	def test_theme_is_per_user_and_resettable(self):
+		for u in ("test_od_a@example.com", "test_od_b@example.com"):
+			if not frappe.db.exists("User", u):
+				frappe.get_doc({"doctype": "User", "email": u, "first_name": "Od", "send_welcome_email": 0}).insert(ignore_permissions=True)
+		try:
+			frappe.set_user("test_od_a@example.com"); api.set_theme("light")
+			frappe.set_user("test_od_b@example.com"); api.set_theme("galaxy")
+			b = {}; frappe.set_user("test_od_a@example.com"); api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], "light")
+			b = {}; frappe.set_user("test_od_b@example.com"); api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], "galaxy")
+			default = api.reset_theme()
+			b = {}; api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], default)
+			b = {}; frappe.set_user("test_od_a@example.com"); api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], "light")
+		finally:
+			frappe.set_user("Administrator")
+
 	def test_hover_unknown_slug(self):
 		self.assertFalse(api.doctype_hover("no-such-doctype-xyz")["ok"])
 

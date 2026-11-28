@@ -166,7 +166,7 @@ html[data-orbit-theme] .skeleton, html[data-orbit-theme] .list-loading { backgro
 .od-swatch[data-t="dark"] { background: linear-gradient(135deg,#0a0a0b 50%,#2dd4bf 50%); }
 
 /* Hover popups */
-#od-pop { position: fixed; z-index: 2000; pointer-events: none; opacity: 0; transform: translateY(6px) scale(.96); transition: opacity .14s, transform .18s var(--od-ease); max-width: 280px; }
+#od-pop { position: fixed; z-index: 2000; pointer-events: none; opacity: 0; transform: translateY(6px) scale(.96); transition: opacity .14s, transform .18s var(--od-ease); max-width: 300px; }
 #od-pop.show { opacity: 1; transform: none; }
 #od-pop .od-card { background: var(--od-solid, #12284C); color: var(--od-text); border: 1px solid var(--od-border); border-radius: 14px; box-shadow: var(--shadow-lg), 0 0 0 1px var(--od-glow); padding: 12px 14px; min-width: 190px; font-size: 12px; }
 #od-pop.tip .od-card { padding: 6px 10px; border-radius: 9px; min-width: 0; font-weight: 600; }
@@ -181,6 +181,16 @@ html[data-orbit-theme] .skeleton, html[data-orbit-theme] .list-loading { backgro
 #od-pop .od-k { display: inline-flex; align-items: center; gap: 6px; color: var(--od-muted); }
 #od-pop .od-k::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--od-accent); }
 #od-pop .od-k.c::before { background: #8b9bb0; } #od-pop .od-k.d::before { background: #f59e0b; }
+#od-pop.show:not(.tip) { pointer-events: auto; }
+#od-pop .od-recent { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--od-border); }
+#od-pop .od-rt { color: var(--od-muted); font-size: 11px; margin-bottom: 4px; }
+#od-pop .od-doc { display: flex; justify-content: space-between; gap: 12px; padding: 4px 6px; margin: 0 -6px; border-radius: 8px; color: var(--od-text); text-decoration: none; font-size: 12px; }
+#od-pop .od-doc:hover { background: var(--od-glow); color: var(--od-text); }
+#od-pop .od-dn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; font-weight: 600; }
+#od-pop .od-dt { color: var(--od-muted); white-space: nowrap; font-size: 11px; }
+#od-pop .od-none { color: var(--od-muted); font-size: 12px; }
+#od-pop .od-new { margin-top: 10px; width: 100%; border: 0; border-radius: 10px; padding: 7px 10px; font-weight: 700; cursor: pointer; background: var(--od-accent); color: #06231f; transition: transform .12s, box-shadow .2s; }
+#od-pop .od-new:hover { transform: translateY(-1px); box-shadow: 0 6px 16px var(--od-glow); }
 #od-pop .od-load { color: var(--od-muted); }
 
 @media (prefers-reduced-motion: reduce) {
