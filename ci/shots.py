@@ -91,7 +91,16 @@ with sync_playwright() as p:
 				el.hover(); page.wait_for_timeout(2000)
 				print("HOVERCARD", tag, sel, bool(page.query_selector("#od-pop.show, #od-pop")))
 				shot(page, tag); return True
-		print("HOVER no link", tag); return False
+		print("HOVER no link", tag)
+		# v16 workspace pages link to reports; use the sidebar (restored with the top-bar button) instead
+		page.click("#od-topbar .od-tb-side"); page.wait_for_timeout(1500)
+		print("SIDEBAR LINKS", tag, vis_links(page))
+		for sel in ['a[href$="/customer"]', 'a[href$="/quotation"]', 'a[href$="/sales-order"]', 'a[href$="/sales-invoice"]']:
+			el = next((e for e in page.query_selector_all(sel) if e.is_visible()), None)
+			if el:
+				el.hover(); page.wait_for_timeout(2000); print("HOVERCARD", tag, "sidebar", sel); shot(page, tag); break
+		page.mouse.move(700, 500); page.click("#od-topbar .od-tb-side"); page.wait_for_timeout(500)
+		return False
 	def hover():
 		go("/selling"); ready(page, "crm"); page.wait_for_timeout(2500)
 		hover_any("hover-doctype")
