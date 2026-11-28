@@ -120,7 +120,12 @@
 	}
 	function doctypeLink(el) {
 		const a = el.closest('a[href*="/app/"], a[href*="/desk/"]'); if (!a) return null;
-		const m = a.getAttribute('href').match(/\/(?:app|desk)\/([^/?#]+)(?:\/([^/?#]*))?/); if (!m) return null;
+		const href = a.getAttribute('href').split('?')[0].split('#')[0];
+		let m = href.match(/\/(?:app|desk)\/([^/?#]+)(?:\/([^/?#]*))?/); if (!m) return null;
+		// Frappe 16 puts the app (shell) in front: /desk/selling/customer. Drop it when it names a sidebar shell.
+		if (m[2] && frappe.boot && frappe.boot.module_sidebars && frappe.router && frappe.router.shell_slug && Object.keys(frappe.boot.module_sidebars).some(k => frappe.router.shell_slug(k) === m[1])) {
+			const m2 = href.match(/\/(?:app|desk)\/[^/]+\/([^/?#]+)(?:\/([^/?#]*))?/); if (m2) m = m2;
+		}
 		// Only list links (/app/sales-invoice) or workspace tiles; skip records and special routes.
 		if (m[2] && m[2] !== 'view' && m[2] !== 'list') return null;
 		if (/^(home|workspace|dashboard|dashboard-view|query-report|report|page)$/.test(m[1])) return null;
