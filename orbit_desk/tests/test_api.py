@@ -38,11 +38,11 @@ class TestOrbitDeskApi(unittest.TestCase):
 		try:
 			frappe.set_user("test_od_a@example.com"); api.set_theme("light")
 			frappe.set_user("test_od_b@example.com"); api.set_theme("galaxy")
-			b = {}; frappe.set_user("test_od_a@example.com"); api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], "light")
-			b = {}; frappe.set_user("test_od_b@example.com"); api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], "galaxy")
+			b = frappe._dict(); frappe.set_user("test_od_a@example.com"); api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], "light")
+			b = frappe._dict(); frappe.set_user("test_od_b@example.com"); api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], "galaxy")
 			default = api.reset_theme()
-			b = {}; api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], default)
-			b = {}; frappe.set_user("test_od_a@example.com"); api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], "light")
+			b = frappe._dict(); api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], default)
+			b = frappe._dict(); frappe.set_user("test_od_a@example.com"); api.extend_boot(b); self.assertEqual(b["orbit_desk"]["theme"], "light")
 		finally:
 			frappe.set_user("Administrator")
 
