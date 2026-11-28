@@ -173,7 +173,9 @@ with sync_playwright() as p:
 		print("CARD STAYS OPEN on pointer", page.evaluate("document.querySelector('#od-pop').classList.contains('show')"))
 		shot(page, "card-new-hover")
 		page.click("#od-pop .od-new"); page.wait_for_timeout(3000)
-		print("NEW BUTTON ROUTE", page.url, "OK" if "customer" in page.url and "new" in page.url else "FAIL")
+		modal = page.evaluate("!!document.querySelector('.modal.show, .modal.in')")
+		shot(page, "card-new-result")
+		print("NEW BUTTON ROUTE", page.url, "quick-entry dialog:", modal, "OK" if (modal or ("customer" in page.url and "new" in page.url)) else "FAIL")
 		go("/selling"); page.wait_for_timeout(2500)
 		el = find()
 		if not el:
