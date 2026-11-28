@@ -140,7 +140,7 @@ def ask(question, lang=None):
 	tr = _IDX.get("ar", {}).get(str(top.get("i"))) if ar else None
 	if tr:
 		note = "الشرح من التوثيق الرسمي (ترجمة آلية قد تحتوي على أخطاء، والأصل بالإنجليزية في المصدر):"
-		return {"found": True, "translated": True, "answer": note + "\n" + tr["x"], "module": top["m"], "title": tr["t"],
+		return {"found": True, "translated": True, "answer": note + "\n" + tr["x"], "module": top["m"], "title": top["t"], "title_ar": tr["t"],
 			"sources": [{"title": h["t"], "module": h["m"], "url": h["u"]} for _, h in hits]}
 	note = "الشرح من التوثيق الرسمي (بالإنجليزية):" if ar else "From the official documentation:"
 	return {"found": True, "answer": note + "\n" + top["x"], "module": top["m"], "title": top["t"],
