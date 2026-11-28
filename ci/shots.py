@@ -81,12 +81,20 @@ with sync_playwright() as p:
 		page.click("#od-theme > button", timeout=15000); page.wait_for_timeout(600); shot(page, "theme-menu"); page.mouse.click(700, 600)
 	step("menu", menu)
 
-	def hover():
-		go("/crm"); ready(page, "crm")
-		for sel in ['a[href*="/lead"]', 'a[href*="/customer"]', '.desk-sidebar a[href*="/"]', '.widget a[href*="/"]']:
-			el = next((e for e in page.query_selector_all(sel) if e.is_visible()), None)
+	def vis_links(page_):
+		return page_.evaluate("() => Array.from(document.querySelectorAll('a[href]')).filter(a => { const r = a.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.top > 50 && r.top < 800 && /\\/(desk|app)\\/[^/]+$/.test(a.getAttribute('href')); }).map(a => a.getAttribute('href')).slice(0, 15)")
+	def hover_any(tag):
+		links = vis_links(page); print("VISIBLE LINKS", tag, links)
+		for sel in ['a[href$="/lead"]', 'a[href$="/customer"]', 'a[href$="/item"]', 'a[href$="/sales-invoice"]', 'a[href$="/sales-order"]', 'a[href$="/quotation"]']:
+			el = next((e for e in page.query_selector_all(sel) if e.is_visible() and e.bounding_box() and e.bounding_box()["y"] > 50), None)
 			if el:
-				el.hover(); page.wait_for_timeout(1500); shot(page, "hover-doctype"); break
+				el.hover(); page.wait_for_timeout(2000)
+				print("HOVERCARD", tag, sel, bool(page.query_selector("#od-pop.show, #od-pop")))
+				shot(page, tag); return True
+		print("HOVER no link", tag); return False
+	def hover():
+		go("/selling"); ready(page, "crm"); page.wait_for_timeout(2500)
+		hover_any("hover-doctype")
 	step("hover", hover)
 
 	def emp():
@@ -99,9 +107,8 @@ with sync_playwright() as p:
 	def arabic():
 		setlang(page, "ar")
 		go("/selling"); ready(page, "ar"); theme(page, "galaxy"); shot(page, "arabic-rtl-galaxy")
-		go("/crm"); ready(page, "ar2")
-		el = next((e for e in page.query_selector_all('a[href*="/lead"], a[href*="/customer"], .widget a[href*="/"]') if e.is_visible()), None)
-		if el: el.hover(); page.wait_for_timeout(1500); shot(page, "arabic-hover")
+		go("/selling"); ready(page, "ar2"); page.wait_for_timeout(2500)
+		hover_any("arabic-hover")
 	step("arabic", arabic)
 	def topbar():
 		setlang(page, "en"); go("/selling"); page.wait_for_selector("#od-topbar .od-ws", state="attached", timeout=60000); page.wait_for_timeout(2500)
@@ -119,6 +126,14 @@ with sync_playwright() as p:
 		page.mouse.move(1300, 780); page.wait_for_timeout(1200)
 		print("MENU CLOSES", not page.eval_on_selector("#od-tb-menu", "e => e.classList.contains('open')"))
 	step("topbar", topbar)
+	def sidebtn():
+		setlang(page, "en"); go("/selling"); page.wait_for_selector("#od-topbar .od-tb-side", state="attached", timeout=60000); page.wait_for_timeout(2500)
+		SB = ".layout-side-section, .desk-sidebar, .body-sidebar-container"
+		def shown(): return page.evaluate("(sel) => Array.from(document.querySelectorAll(sel)).some(e => { const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 40 && getComputedStyle(e).display !== 'none'; })", SB)
+		before = shown(); page.click("#od-topbar .od-tb-side"); page.wait_for_timeout(1200); shot(page, "sidebar-restored"); after = shown()
+		page.click("#od-topbar .od-tb-side"); page.wait_for_timeout(800); again = shown()
+		print("SIDEBAR BUTTON hidden-by-default", not before, "restored", after, "hidden-again", not again)
+	step("sidebtn", sidebtn)
 
 	def studio():
 		go("/orbit-theme-studio"); page.wait_for_selector(".frappe-control[data-fieldname='preset']", timeout=60000); page.wait_for_timeout(2000)
