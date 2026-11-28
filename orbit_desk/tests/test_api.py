@@ -57,6 +57,11 @@ class TestOrbitDeskApi(unittest.TestCase):
 			frappe.set_user("Administrator")
 
 
+def chat_file():
+	from orbit_desk import chat
+	return chat.__file__
+
+
 class TestDocsChat(unittest.TestCase):
 	def test_finds_english_doc(self):
 		from orbit_desk import chat
@@ -67,6 +72,27 @@ class TestDocsChat(unittest.TestCase):
 		from orbit_desk import chat
 		r = chat.ask("كيف أضيف موظف جديد")
 		self.assertTrue(r["found"]); self.assertIn("Employee", r["title"])
+
+	def test_arabic_question_gets_arabic_passage(self):
+		import re
+		from orbit_desk import chat
+		r = chat.ask("كيف أضيف موظف جديد")
+		self.assertTrue(r["found"]); self.assertTrue(r.get("translated"))
+		body = r["answer"].split("\n", 1)[1]
+		self.assertGreater(len(re.findall("[\u0600-\u06ff]", body)), 40)
+		self.assertIn("ترجمة آلية", r["answer"])
+		self.assertTrue(r["sources"][0]["url"].startswith("https://docs.erpnext.com"))
+
+	def test_english_question_stays_english(self):
+		from orbit_desk import chat
+		r = chat.ask("How do I create a sales invoice?")
+		self.assertFalse(r.get("translated")); self.assertTrue(r["answer"].startswith("From the official documentation"))
+
+	def test_arabic_coverage_complete(self):
+		import json, os
+		d = os.path.join(os.path.dirname(chat_file()), "docs_index")
+		en = json.load(open(os.path.join(d, "en.json"), encoding="utf-8")); ar = json.load(open(os.path.join(d, "ar.json"), encoding="utf-8"))
+		self.assertEqual(len(ar), len(en))
 
 	def test_not_found_is_plain(self):
 		from orbit_desk import chat

@@ -1,0 +1,47 @@
+name: Translate docs (Arabic)
+on:
+  push:
+    branches: [orbit-desk-translate]
+jobs:
+  plan:
+    runs-on: ubuntu-22.04
+    outputs:
+      shards: ${{ steps.p.outputs.shards }}
+      cfg: ${{ steps.p.outputs.cfg }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          c = json.load(open("scripts/translate.config.json"))
+          print("shards=" + json.dumps(list(range(c["shards"]))))
+          print("cfg=" + json.dumps(c))
+          PY
+  translate:
+    needs: plan
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install ctranslate2 sentencepiece huggingface_hub
+      - name: Download model (MADLAD-400 3B, CTranslate2 int8)
+        run: python -c "from huggingface_hub import snapshot_download as s; print(s('Heng666/madlad400-3b-mt-ct2-int8', local_dir='/tmp/madlad'))"
+      - name: Translate shard
+        env:
+          CFG: ${{ needs.plan.outputs.cfg }}
+        run: |
+          N=$(python3 -c "import json,os;print(json.loads(os.environ['CFG'])['shards'])")
+          L=$(python3 -c "import json,os;print(json.loads(os.environ['CFG']).get('limit') or 0)")
+          nproc; free -m | head -2
+          python scripts/translate_docs.py ${{ matrix.shard }} $N /tmp/ar-shard-${{ matrix.shard }}.json /tmp/madlad $L
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ar-shard-${{ matrix.shard }}
+          path: /tmp/ar-shard-${{ matrix.shard }}.json
