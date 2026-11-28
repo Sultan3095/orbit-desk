@@ -20,10 +20,24 @@ def mt_batch(texts):
 	for i in range(0, len(uniq), 64):
 		chunk = uniq[i:i + 64]
 		toks = [sp.encode("<2ar> " + t, out_type=str) for t in chunk]
-		outs = tr.translate_batch(toks, beam_size=2, max_decoding_length=420, repetition_penalty=1.15, batch_type="tokens", max_batch_size=1536)
+		cap = min(420, int(1.7 * max(len(x) for x in toks)) + 12)  # MADLAD can loop and paraphrase twice; cap output by input length
+		outs = tr.translate_batch(toks, beam_size=2, max_decoding_length=cap, repetition_penalty=1.15, no_repeat_ngram_size=4, batch_type="tokens", max_batch_size=1536)
 		for t, o in zip(chunk, outs): res[t] = sp.decode(o.hypotheses[0])
 		if (i // 64) % 10 == 0: print(f"  mt {i}/{len(uniq)} {time.time()-T0:.0f}s", flush=True)
 	return res
+
+import difflib
+ERP_BAD = re.compile(r"(?:نظام\s+)?(?:تخطيط\s+موارد\s+المؤسسة|تخطيط\s+موارد\s+المؤسسات)\s+(?:التالي|Next|القادم|التالية)|ERPNext\s*التالي|إي?\s*آر\s*بي\s*نكست|ERP\s*Next")
+def dedupe(s):
+	"""Drop a sentence that repeats (nearly) the one before it, a known MADLAD habit."""
+	parts = re.split(r"(?<=[.!?؟])\s*", s); keep = []
+	for p in parts:
+		if not p.strip(): continue
+		if keep and difflib.SequenceMatcher(None, keep[-1], p).ratio() > 0.6: continue
+		keep.append(p)
+	return " ".join(keep)
+def clean(s):
+	return dedupe(ERP_BAD.sub("ERPNext", s))
 
 def gl_term(s):
 	s = s.strip(); return G.get(s) or G.get(s.title())
@@ -72,7 +86,7 @@ for i, d in mine:
 	for p in plans[i]:
 		stats["lines"] += 1; stats[p[0]] += 1
 		if p[0] in ("keep", "path"): lines.append(p[1])
-		else: lines.append(p[1] + fixup(" ".join(mt.get(s, s) for s in p[2])))
+		else: lines.append(p[1] + fixup(clean(" ".join(mt.get(s, s) for s in p[2]))))
 	title = " > ".join(gl_term(s) or fixup(mt.get(s.strip(), s)) for s in d["t"].split(" > "))
 	out[str(i)] = {"t": title, "x": "\n".join(lines)}
 stats["term_fixes"] = nfix[0]; stats["fix_terms"] = len(fix); stats["seconds"] = round(time.time() - T0)
