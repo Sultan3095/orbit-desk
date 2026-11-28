@@ -98,7 +98,8 @@ with sync_playwright() as p:
 		for sel in ['a[href$="/customer"]', 'a[href$="/quotation"]', 'a[href$="/sales-order"]', 'a[href$="/sales-invoice"]']:
 			el = next((e for e in page.query_selector_all(sel) if e.is_visible()), None)
 			if el:
-				el.hover(); page.wait_for_timeout(2000); print("HOVERCARD", tag, "sidebar", sel); shot(page, tag); break
+				el.hover(); page.mouse.move(el.bounding_box()["x"] + 30, el.bounding_box()["y"] + 12); page.wait_for_timeout(3500)
+				print("HOVERCARD", tag, "sidebar", sel, "POP", page.evaluate("() => { const p = document.querySelector('#od-pop'); return p ? [p.className, p.innerText.slice(0, 80), JSON.stringify(p.getBoundingClientRect())] : null; }")); shot(page, tag); break
 		page.mouse.move(700, 500); page.click("#od-topbar .od-tb-side"); page.wait_for_timeout(500)
 		return False
 	def hover():
