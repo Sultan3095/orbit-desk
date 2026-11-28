@@ -161,7 +161,7 @@ def doctype_hover(slug):
 	if meta.issingle or meta.istable:
 		return {"ok": False}
 
-	cache_key = f"orbit_hover::{frappe.session.user}::{doctype}"
+	cache_key = f"orbit_hover::{frappe.session.user}::{frappe.local.lang}::{doctype}"
 	cached = frappe.cache.get_value(cache_key)
 	if cached:
 		return cached
