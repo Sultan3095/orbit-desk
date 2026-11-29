@@ -33,6 +33,7 @@ def get_fields(doctype):
 			"fieldtype": f.fieldtype,
 			"reqd": int(f.reqd or 0),
 			"is_custom": 1 if f.fieldname in custom else 0,
+			"is_break": 0,
 		})
 	return {"fields": out}
 

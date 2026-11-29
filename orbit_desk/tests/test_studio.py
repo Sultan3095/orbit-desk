@@ -49,11 +49,11 @@ class TestStudio(FrappeTestCase):
 
 	def test_set_field_order(self):
 		_cleanup()
-		before = [f["fieldname"] for f in studio.get_fields(DT)["fields"] if not f["is_break"]]
+		before = [f["fieldname"] for f in studio.get_fields(DT)["fields"] if not f.get("is_break")]
 		self.assertTrue(len(before) >= 2)
 		order = [before[1], before[0]] + before[2:]
 		studio.set_field_order(DT, json.dumps(order))
 		frappe.clear_cache(doctype=DT)
-		after = [f["fieldname"] for f in studio.get_fields(DT)["fields"] if not f["is_break"]]
+		after = [f["fieldname"] for f in studio.get_fields(DT)["fields"] if not f.get("is_break")]
 		self.assertEqual(after[0], order[0])
 		self.assertEqual(after[1], order[1])
