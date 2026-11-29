@@ -216,26 +216,28 @@ with sync_playwright() as p:
 	step("chatbot", chat)
 
 	def additions():
-		setlang(page, "en")
-		go(""); page.wait_for_timeout(5000)
+		setlang(page, "en"); page.wait_for_timeout(7000)
 		try:
-			page.evaluate("window.OrbitToday && OrbitToday.show()"); page.wait_for_timeout(2500)
+			page.evaluate("window.OrbitToday && OrbitToday.show()"); page.wait_for_timeout(3000)
 			print("TODAY BOARD", page.evaluate("() => { const e = document.querySelector('#od-today .od-td-hello'); return e ? e.textContent : null; }"),
 				"TASKS", page.evaluate("document.querySelectorAll('#od-today .od-td-tasks .od-td-row').length"),
 				"CARDS", page.evaluate("document.querySelectorAll('#od-today .od-td-card').length"))
 			shot(page, "today-board")
 			page.evaluate("window.OrbitToday && OrbitToday.hide()")
 		except Exception as e: print("today err", e)
-		go(""); page.wait_for_timeout(3000)
-		page.keyboard.press("Control+KeyK"); page.wait_for_timeout(900)
-		page.keyboard.type("customer", delay=40); page.wait_for_timeout(2200)
-		print("PALETTE ITEMS", page.evaluate("document.querySelectorAll('#od-palette .od-pal-item').length"))
-		shot(page, "palette")
-		page.keyboard.press("Escape"); page.wait_for_timeout(400)
-		go("/orbit-board"); page.wait_for_timeout(3500)
 		try:
-			page.fill('input[data-fieldname="dt"]', "Orbit Work Order"); page.wait_for_timeout(1200)
-			page.click('.page-body .btn-primary'); page.wait_for_timeout(2500)
+			page.evaluate("window.OrbitPalette && OrbitPalette.open()"); page.wait_for_timeout(800)
+			page.fill("#od-palette input", "customer"); page.wait_for_timeout(3000)
+			print("PALETTE ITEMS", page.evaluate("document.querySelectorAll('#od-palette .od-pal-item').length"), "VISIBLE", page.evaluate("() => { const p = document.querySelector('#od-palette'); return p && p.style.display !== 'none'; }"))
+			shot(page, "palette")
+			page.evaluate("window.OrbitPalette && OrbitPalette.close()")
+		except Exception as e: print("palette err", e)
+		go("/orbit-board"); page.wait_for_timeout(4000)
+		try:
+			page.fill('input[data-fieldname="dt"]', "Orbit Work Order"); page.wait_for_timeout(1500)
+			page.keyboard.press("Escape"); page.wait_for_timeout(400)
+			page.evaluate("() => { const b = Array.from(document.querySelectorAll('button')).find(x => x.textContent.trim() === 'Load' || x.textContent.trim() === 'عرض'); if (b) b.click(); }")
+			page.wait_for_timeout(3000)
 			print("BOARD COLUMNS", page.evaluate("document.querySelectorAll('.od-kb-col').length"), "CARDS", page.evaluate("document.querySelectorAll('.od-kb-card').length"))
 			shot(page, "kanban-board")
 		except Exception as e: print("board err", e)
@@ -248,8 +250,8 @@ with sync_playwright() as p:
 		print("WO LIST ROWS", len(rows))
 		shot(page, "work-orders")
 		try:
-			rows[0].click(); page.wait_for_timeout(4000)
-			print("CHATTER BOX", page.evaluate("!!document.querySelector('.od-chatter')"), "STICKY HEAD", page.evaluate("() => getComputedStyle(document.querySelector('.form-page .page-head')).position"))
+			rows[0].click(); page.wait_for_timeout(5000)
+			print("CHATTER BOX", page.evaluate("!!document.querySelector('.od-chatter')"), "STICKY HEAD", page.evaluate("() => { const e = document.querySelector('.form-page .page-head, .page-head'); return e ? getComputedStyle(e).position : null; }"))
 			shot(page, "work-order-form-chatter")
 		except Exception as e: print("wo form err", e)
 		page.goto(BASE + "/book", wait_until="domcontentloaded"); page.wait_for_timeout(3000)
