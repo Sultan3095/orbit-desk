@@ -406,3 +406,12 @@ html.od-odoo #od-floating { top: 5px; z-index: 1055; }
 .od-kb-card.dragging { opacity: .5; }
 .od-kb-card:hover { border-color: var(--od-accent); }
 .od-kb-empty { color: var(--od-muted); font-size: 12px; text-align: center; padding: 10px 0; }
+
+/* ---------- item 38: approvals ---------- */
+.od-ap-row { display: flex; justify-content: space-between; gap: 14px; align-items: center; border: 1px solid var(--od-border); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; background: var(--od-solid); color: var(--od-text); }
+.od-ap-title { font-weight: 600; }
+.od-ap-title a { color: var(--od-accent); }
+.od-ap-desc { font-size: 12px; margin-top: 3px; }
+.od-ap-state { font-size: 12px; color: var(--od-warn); margin-top: 3px; }
+.od-ap-acts { display: flex; gap: 8px; flex-shrink: 0; }
+.od-ap-empty { text-align: center; color: var(--od-muted); padding: 40px 0; font-size: 15px; }

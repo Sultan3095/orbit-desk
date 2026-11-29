@@ -143,3 +143,80 @@ class TestBoard(unittest.TestCase):
 			self.assertRaises(frappe.PermissionError, additions.board_move, "User", "Administrator", "Active")
 		finally:
 			frappe.set_user("Administrator")
+
+
+def make_workflow():
+	name = "od test wf"
+	if frappe.db.exists("Workflow", name):
+		frappe.delete_doc("Workflow", name, ignore_permissions=True)
+		frappe.db.commit()
+	frappe.get_doc({
+		"doctype": "Workflow", "workflow_name": name, "document_type": "ToDo", "is_active": 1,
+		"states": [
+			{"state": "Open", "doc_status": "0", "allow_edit": "All"},
+			{"state": "Done", "doc_status": "0", "allow_edit": "All"},
+		],
+		"transitions": [
+			{"state": "Open", "action": "Finish", "next_state": "Done", "allowed": "All"},
+		],
+	}).insert(ignore_permissions=True)
+	frappe.clear_cache(doctype="ToDo")
+	return name
+
+
+class TestApprovals(unittest.TestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		if frappe.db.exists("Workflow", "od test wf"):
+			frappe.db.set_value("Workflow", "od test wf", "is_active", 0)
+			frappe.clear_cache(doctype="ToDo")
+
+	def test_plain_assignment_close(self):
+		doc = frappe.get_doc({"doctype": "ToDo", "description": "od appr plain doc"}).insert(ignore_permissions=True)
+		td = frappe.get_doc({"doctype": "ToDo", "description": "od appr plain", "allocated_to": "Administrator", "reference_type": "ToDo", "reference_name": doc.name}).insert(ignore_permissions=True)
+		r = additions.approvals_list()
+		item = [i for i in r["items"] if i["todo"] == td.name]
+		self.assertTrue(item)
+		self.assertEqual(item[0]["actions"], [])
+		out = additions.approvals_decide(td.name)
+		self.assertEqual(out["state"], "Done")
+		self.assertEqual(frappe.db.get_value("ToDo", td.name, "status"), "Closed")
+		frappe.delete_doc("ToDo", td.name, ignore_permissions=True)
+		frappe.delete_doc("ToDo", doc.name, ignore_permissions=True)
+
+	def test_workflow_approve(self):
+		make_workflow()
+		doc = frappe.get_doc({"doctype": "ToDo", "description": "od appr wf doc"}).insert(ignore_permissions=True)
+		self.assertEqual(frappe.db.get_value("ToDo", doc.name, "workflow_state"), "Open")
+		td = frappe.get_doc({"doctype": "ToDo", "description": "od appr wf", "allocated_to": "Administrator", "reference_type": "ToDo", "reference_name": doc.name}).insert(ignore_permissions=True)
+		r = additions.approvals_list()
+		item = [i for i in r["items"] if i["todo"] == td.name][0]
+		self.assertEqual(item["state"], "Open")
+		self.assertIn("Finish", item["actions"])
+		out = additions.approvals_decide(td.name, "Finish")
+		self.assertEqual(out["state"], "Done")
+		self.assertEqual(frappe.db.get_value("ToDo", doc.name, "workflow_state"), "Done")
+		self.assertEqual(frappe.db.get_value("ToDo", td.name, "status"), "Closed")
+		frappe.delete_doc("ToDo", td.name, ignore_permissions=True)
+		frappe.delete_doc("ToDo", doc.name, ignore_permissions=True)
+
+	def test_cannot_decide_for_someone_else(self):
+		make_user("test_od_appr@example.com")
+		doc = frappe.get_doc({"doctype": "ToDo", "description": "od appr other doc"}).insert(ignore_permissions=True)
+		td = frappe.get_doc({"doctype": "ToDo", "description": "od appr other", "allocated_to": "test_od_appr@example.com", "reference_type": "ToDo", "reference_name": doc.name}).insert(ignore_permissions=True)
+		frappe.db.commit()
+		frappe.set_user("test_od_appr2@example.com")
+		if not frappe.db.exists("User", "test_od_appr2@example.com"):
+			frappe.set_user("Administrator")
+			make_user("test_od_appr2@example.com")
+			frappe.db.commit()
+			frappe.set_user("test_od_appr2@example.com")
+		try:
+			self.assertRaises(frappe.PermissionError, additions.approvals_decide, td.name)
+		finally:
+			frappe.set_user("Administrator")
+			frappe.delete_doc("ToDo", td.name, ignore_permissions=True)
+			frappe.delete_doc("ToDo", doc.name, ignore_permissions=True)
