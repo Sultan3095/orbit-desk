@@ -415,3 +415,13 @@ html.od-odoo #od-floating { top: 5px; z-index: 1055; }
 .od-ap-state { font-size: 12px; color: var(--od-warn); margin-top: 3px; }
 .od-ap-acts { display: flex; gap: 8px; flex-shrink: 0; }
 .od-ap-empty { text-align: center; color: var(--od-muted); padding: 40px 0; font-size: 15px; }
+
+/* ---------- item 44: scan page ---------- */
+.od-sc { max-width: 560px; }
+.od-sc-field { margin-bottom: 10px; }
+.od-sc-scan { font-size: 18px; padding: 12px 14px; margin-bottom: 10px; }
+.od-sc-list { display: flex; flex-direction: column; gap: 6px; }
+.od-sc-row { display: flex; align-items: center; gap: 10px; border: 1px solid var(--od-border); border-radius: 10px; padding: 8px 12px; background: var(--od-solid); color: var(--od-text); }
+.od-sc-name { flex: 1; }
+.od-sc-qty { width: 90px; }
+.od-sc-ok { color: var(--od-good); font-weight: 700; }

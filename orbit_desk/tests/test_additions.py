@@ -386,3 +386,51 @@ class TestCampaign(unittest.TestCase):
 			self.assertRaises(frappe.PermissionError, campaign.campaign_preview, "x")
 		finally:
 			frappe.set_user("Administrator")
+
+
+class TestScan(unittest.TestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+
+	def test_lookup_guard_and_unknown(self):
+		from orbit_desk import scan
+		if not frappe.db.exists("DocType", "Item"):
+			self.assertRaises(frappe.ValidationError, scan.scan_lookup, "x")
+		else:
+			self.assertFalse(scan.scan_lookup("no-such-barcode-xyz-od")["ok"])
+
+	def test_count_guard_and_warehouse_check(self):
+		from orbit_desk import scan
+		if not frappe.db.exists("DocType", "Stock Reconciliation"):
+			self.assertRaises(frappe.ValidationError, scan.count_create, "x", "[]")
+		else:
+			self.assertRaises(frappe.ValidationError, scan.count_create, "no-such-warehouse-xyz", json.dumps([{"barcode": "x", "qty": 1}]))
+			self.assertRaises(frappe.ValidationError, scan.count_create, None, "[]")
+
+	def test_full_flow_when_masters_exist(self):
+		if not (frappe.db.exists("DocType", "Item") and frappe.db.exists("UOM", "Nos")):
+			self.skipTest("ERPNext masters not set up on this site")
+		from orbit_desk import scan
+		company = frappe.db.get_value("Company", {}, "name")
+		if not company:
+			self.skipTest("no company on this site")
+		if not frappe.db.exists("Item Group", "OD Group"):
+			frappe.get_doc({"doctype": "Item Group", "item_group_name": "OD Group", "is_group": 0, "parent_item_group": "All Item Groups"}).insert(ignore_permissions=True)
+		if not frappe.db.exists("Item", "OD-SCAN-1"):
+			frappe.get_doc({"doctype": "Item", "item_code": "OD-SCAN-1", "item_name": "Scan Test Item", "item_group": "OD Group", "stock_uom": "Nos", "is_stock_item": 1,
+				"barcodes": [{"barcode": "OD-BARCODE-1"}]}).insert(ignore_permissions=True)
+		if not frappe.db.exists("Warehouse", "OD Stores - OT"):
+			root = frappe.db.get_value("Warehouse", {"is_group": 1, "company": company}, "name")
+			if not root:
+				self.skipTest("no root warehouse")
+			frappe.get_doc({"doctype": "Warehouse", "warehouse_name": "OD Stores", "company": company, "parent_warehouse": root, "is_group": 0}).insert(ignore_permissions=True)
+		frappe.db.commit()
+		r = scan.scan_lookup("OD-BARCODE-1")
+		self.assertTrue(r["ok"])
+		self.assertEqual(r["item_code"], "OD-SCAN-1")
+		wh = frappe.db.get_value("Warehouse", {"company": company, "is_group": 0}, "name")
+		out = scan.count_create(wh, json.dumps([{"barcode": "OD-BARCODE-1", "qty": 7}]))
+		sr = frappe.get_doc("Stock Reconciliation", out["name"])
+		self.assertEqual(sr.docstatus, 0)
+		self.assertEqual(sr.items[0].qty, 7)
+		frappe.delete_doc("Stock Reconciliation", out["name"], ignore_permissions=True)
