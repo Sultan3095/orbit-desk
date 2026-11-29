@@ -324,3 +324,65 @@ class TestBooking(unittest.TestCase):
 		slots = booking.get_slots("TestCut", day)["slots"]
 		self.assertTrue([s for s in slots if s["time"] == "10:00"][0]["free"])
 		frappe.delete_doc("Orbit Appointment", r["name"], ignore_permissions=True)
+
+
+class TestCampaign(unittest.TestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def make_campaign(self):
+		return frappe.get_doc({
+			"doctype": "Orbit Campaign", "title": "od camp test", "channel": "Email", "subject": "Hi {name}",
+			"message": "Hello {name} from {company}", "segment": "Manual",
+			"recipients": [
+				{"identifier": "a@example.com", "display_name": "Ahmed"},
+				{"identifier": "b@example.com", "display_name": "Basma"},
+				{"identifier": "a@example.com", "display_name": "Ahmed"},
+			],
+		}).insert(ignore_permissions=True)
+
+	def test_preview_renders_and_dedupes(self):
+		from orbit_desk import campaign
+		doc = self.make_campaign()
+		r = campaign.campaign_preview(doc.name)
+		self.assertEqual(r["count"], 2)
+		self.assertIn("Hello Ahmed", r["sample"][0]["message"])
+		frappe.delete_doc("Orbit Campaign", doc.name, ignore_permissions=True)
+
+	def test_simulate_logs_and_sends_nothing(self):
+		from orbit_desk import campaign
+		doc = self.make_campaign()
+		before = frappe.db.count("Email Queue")
+		r = campaign.campaign_simulate(doc.name)
+		self.assertEqual(r["simulated"], 2)
+		doc.reload()
+		self.assertEqual(doc.total_simulated, 2)
+		self.assertEqual(len(doc.simulate_log), 2)
+		self.assertIn("Hello Basma", doc.simulate_log[1].preview)
+		self.assertEqual(frappe.db.count("Email Queue"), before)
+		frappe.delete_doc("Orbit Campaign", doc.name, ignore_permissions=True)
+
+	def test_segment_all_contacts(self):
+		from orbit_desk import campaign
+		c = frappe.get_doc({"doctype": "Contact", "first_name": "Odcontact"}).insert(ignore_permissions=True)
+		c.append("email_ids", {"email_id": "odcontact@example.com", "is_primary": 1})
+		c.save(ignore_permissions=True)
+		doc = frappe.get_doc({"doctype": "Orbit Campaign", "title": "od camp seg", "channel": "Email", "message": "Hi {name}", "segment": "All Contacts"}).insert(ignore_permissions=True)
+		r = campaign.campaign_preview(doc.name)
+		self.assertTrue(any(s["to"] == "odcontact@example.com" for s in r["sample"] + [{"to": x} for x in []]) or r["count"] >= 1)
+		ids = [s["to"] for s in r["sample"]]
+		full = campaign._resolve_recipients(doc)
+		self.assertIn("odcontact@example.com", [x["id"] for x in full])
+		frappe.delete_doc("Orbit Campaign", doc.name, ignore_permissions=True)
+		frappe.delete_doc("Contact", c.name, ignore_permissions=True)
+
+	def test_guest_denied(self):
+		from orbit_desk import campaign
+		frappe.set_user("Guest")
+		try:
+			self.assertRaises(frappe.PermissionError, campaign.campaign_preview, "x")
+		finally:
+			frappe.set_user("Administrator")

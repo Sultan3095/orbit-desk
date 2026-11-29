@@ -1,0 +1,36 @@
+{
+ "actions": [],
+ "autoname": "CAMP-.#####",
+ "creation": "2026-11-29 23:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["title", "channel", "subject", "message", "segment", "recipients", "results_section", "total_simulated", "last_simulated", "simulate_log", "status"],
+ "fields": [
+  {"fieldname": "title", "fieldtype": "Data", "label": "Title", "reqd": 1, "in_list_view": 1, "in_global_search": 1},
+  {"fieldname": "channel", "fieldtype": "Select", "label": "Channel", "options": "\nEmail\nWhatsApp", "default": "Email", "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "subject", "fieldtype": "Data", "label": "Subject", "depends_on": "eval:doc.channel=='Email'"},
+  {"fieldname": "message", "fieldtype": "Text", "label": "Message", "reqd": 1, "description": "Placeholders: {name} and {company}"},
+  {"fieldname": "segment", "fieldtype": "Select", "label": "Recipients", "options": "Manual\nAll Contacts", "default": "Manual", "in_standard_filter": 1},
+  {"fieldname": "recipients", "fieldtype": "Table", "label": "Manual recipients", "options": "Orbit Campaign Recipient", "depends_on": "eval:doc.segment=='Manual'"},
+  {"fieldname": "results_section", "fieldtype": "Section Break", "label": "Simulation results"},
+  {"fieldname": "total_simulated", "fieldtype": "Int", "label": "Simulated recipients", "read_only": 1, "in_list_view": 1},
+  {"fieldname": "last_simulated", "fieldtype": "Datetime", "label": "Last simulated", "read_only": 1},
+  {"fieldname": "simulate_log", "fieldtype": "Table", "label": "Simulation log", "options": "Orbit Campaign Log", "read_only": 1},
+  {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "\nDraft\nReady\nDone", "default": "Draft", "in_list_view": 1, "in_standard_filter": 1}
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-29 23:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Orbit Desk",
+ "name": "Orbit Campaign",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "role": "System Manager", "write": 1}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title"
+}
