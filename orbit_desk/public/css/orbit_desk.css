@@ -439,3 +439,27 @@ html.od-odoo #od-floating { top: 5px; z-index: 1055; }
 .indicator-pill, .standard-filter-section .indicator-pill { border-radius: 20px; font-weight: 600; }
 /* Primary action stands out like Odoo's main button */
 .form-page .primary-action, .page-head .primary-action { border-radius: 9px; box-shadow: 0 4px 12px var(--od-glow); }
+
+/* Orbit Studio (item 37): single-column form designer */
+.od-stu { max-width: 640px; margin: 0 auto; padding-top: 6px; }
+.od-stu-pick { margin-bottom: 10px; }
+.od-stu-tip { color: var(--od-muted); font-size: 12px; margin-bottom: 14px; }
+.od-stu-row { background: var(--od-surface); border: 1px solid var(--od-border); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.od-stu-grip { color: var(--od-muted); cursor: grab; font-size: 15px; }
+.od-stu-label { font-size: 14px; font-weight: 600; }
+.od-stu-star { color: var(--od-warn); }
+.od-stu-tag { font-size: 10px; color: var(--od-accent); border: 1px solid var(--od-accent); border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: middle; }
+.od-stu-type { margin-left: auto; background: var(--od-surface-2); border: 1px solid var(--od-border); color: var(--od-muted); border-radius: 20px; padding: 3px 10px; font-size: 11px; }
+.od-stu-del { background: transparent; border: 1px solid var(--od-border); color: var(--od-danger); border-radius: 6px; }
+.od-stu-break { color: var(--od-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; margin: 10px 4px 6px; }
+.od-stu-empty { color: var(--od-muted); text-align: center; padding: 18px; }
+.od-stu-addbox { border: 1.5px dashed var(--od-accent); border-radius: 10px; margin-top: 10px; background: var(--od-surface); }
+.od-stu-addbar { color: var(--od-accent); font-weight: 600; padding: 14px; cursor: pointer; }
+.od-stu-addopen { padding: 14px; }
+.od-stu-addtitle { color: var(--od-accent); font-weight: 600; margin-bottom: 10px; }
+.od-stu-addrow { display: flex; gap: 8px; margin-bottom: 8px; }
+.od-stu-addrow select { max-width: 140px; }
+.od-stu-addrow2 { display: flex; justify-content: space-between; align-items: center; }
+.od-stu-reqd { font-size: 12px; color: var(--od-muted); display: flex; gap: 6px; align-items: center; margin: 0; }
+.od-stu-save { width: 100%; margin-top: 14px; }
+.sortable-chosen.od-stu-row { border-color: var(--od-accent); }

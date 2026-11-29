@@ -257,6 +257,16 @@ with sync_playwright() as p:
 			print("CHATTER BOX", page.evaluate("!!document.querySelector('.od-chatter')"), "STICKY HEAD", page.evaluate("() => { const e = document.querySelector('.form-page .page-head, .page-head'); return e ? getComputedStyle(e).position : null; }"))
 			shot(page, "work-order-form-chatter")
 		except Exception as e: print("wo form err", e)
+		try:
+			page.goto(BASE + "/app", wait_until="domcontentloaded"); page.wait_for_timeout(3000)
+			page.evaluate("frappe.route_options = {dt: 'ToDo'}")
+			go("/orbit-studio"); page.wait_for_timeout(4000)
+			print("STUDIO ROWS", page.evaluate("document.querySelectorAll('.od-stu-row').length"))
+			shot(page, "studio-designer")
+			page.evaluate("() => { const b = document.querySelector('.od-stu-addbar'); if (b) b.click(); }")
+			page.wait_for_timeout(800)
+			shot(page, "studio-add-field")
+		except Exception as e: print("studio err", e)
 		page.goto(BASE + "/book", wait_until="domcontentloaded"); page.wait_for_timeout(3000)
 		try:
 			page.select_option("#od-service", "زيارة صيانة"); page.wait_for_timeout(2500)
