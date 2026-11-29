@@ -14,14 +14,16 @@ frappe.pages['orbit-scan'].on_page_load = function (wrapper) {
 	const t = (k) => (T[k] || [])[isAr() ? 1 : 0] || k;
 	const page = frappe.ui.make_app_page({ parent: wrapper, title: t('title'), single_column: true });
 	let mode = 'count', lines = [], dn = null;
-	const $mode = $('<div class="btn-group" style="margin-bottom:10px"></div>').appendTo(page.main);
-	const $bCount = $('<button class="btn btn-sm btn-primary"></button>').text(t('count')).appendTo($mode);
-	const $bDel = $('<button class="btn btn-sm btn-default"></button>').text(t('delivery')).appendTo($mode);
 	const $wrap = $('<div class="od-sc"></div>').appendTo(page.main);
-	function setMode(m) { mode = m; lines = []; dn = null; $bCount.toggleClass('btn-primary', m === 'count').toggleClass('btn-default', m !== 'count'); $bDel.toggleClass('btn-primary', m === 'delivery').toggleClass('btn-default', m !== 'delivery'); render(); }
-	$bCount.on('click', () => setMode('count')); $bDel.on('click', () => setMode('delivery'));
+	function setMode(m) { mode = m; lines = []; dn = null; render(); }
 	function render() {
 		$wrap.empty();
+		const $mode = $('<div class="btn-group" style="margin-bottom:10px"></div>').appendTo($wrap);
+		const $bCount = $('<button class="btn btn-sm"></button>').text(t('count')).appendTo($mode);
+		const $bDel = $('<button class="btn btn-sm"></button>').text(t('delivery')).appendTo($mode);
+		$bCount.addClass(mode === 'count' ? 'btn-primary' : 'btn-default');
+		$bDel.addClass(mode === 'delivery' ? 'btn-primary' : 'btn-default');
+		$bCount.on('click', () => setMode('count')); $bDel.on('click', () => setMode('delivery'));
 		if (mode === 'count') renderCount(); else renderDelivery();
 	}
 	function renderCount() {
