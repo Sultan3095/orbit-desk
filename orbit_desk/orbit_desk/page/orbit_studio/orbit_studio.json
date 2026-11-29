@@ -1,24 +1,20 @@
 {
-	"content": null,
-	"creation": "2026-11-29 12:00:00.000000",
-	"custom": 0,
-	"docstatus": 0,
-	"idx": 0,
-	"modified": "2026-11-29 12:00:00.000000",
-	"modified_by": "Administrator",
-	"name": "orbit-studio",
-	"owner": "Administrator",
-	"page_name": "orbit-studio",
-	"parent": null,
-	"parent_page": null,
-	"published": 0,
-	"roles": [
-		{
-			"role": "System Manager"
-		}
-	],
-	"standard": "Yes",
-	"style": null,
-	"system_page": 0,
-	"title": "Orbit Studio"
+ "actions": [],
+ "doctype": "Page",
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified_by": "Administrator",
+ "module": "Orbit Desk",
+ "owner": "Administrator",
+ "standard": "Yes",
+ "creation": "2026-11-29 12:00:00.000000",
+ "modified": "2026-11-29 12:00:00.000000",
+ "name": "orbit-studio",
+ "page_name": "orbit-studio",
+ "title": "Orbit Studio",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ]
 }
