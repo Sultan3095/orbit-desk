@@ -23,7 +23,11 @@ def search_anything(q):
 		return out
 	ql = q.lower()
 
-	for ws in api.get_workspaces():
+	try:
+		workspaces = api.get_workspaces()
+	except Exception:
+		workspaces = []
+	for ws in workspaces:
 		if ql in (ws.get("title") or "").lower() or ql in (ws.get("name") or "").lower():
 			out["workspaces"].append(ws)
 		if len(out["workspaces"]) >= 5:
