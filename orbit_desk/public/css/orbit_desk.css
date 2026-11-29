@@ -417,7 +417,7 @@ html.od-odoo #od-floating { top: 5px; z-index: 1055; }
 .od-ap-empty { text-align: center; color: var(--od-muted); padding: 40px 0; font-size: 15px; }
 
 /* ---------- item 44: scan page ---------- */
-.od-sc { max-width: 560px; }
+.od-sc { max-width: 560px; padding-top: 42px; }
 .od-sc-field { margin-bottom: 10px; }
 .od-sc-scan { font-size: 18px; padding: 12px 14px; margin-bottom: 10px; }
 .od-sc-list { display: flex; flex-direction: column; gap: 6px; }

@@ -57,7 +57,7 @@
 			el.querySelector('.od-ch-send').textContent = t('send');
 			el.querySelector('textarea').placeholder = t('ph');
 			fill(frm, el);
-		} catch (e) {}
+		} catch (e) { window.odChErr = String((e && e.stack) || e).slice(0, 300); }
 	}, 1500);
 	window.OrbitChatter = true;
 })();
