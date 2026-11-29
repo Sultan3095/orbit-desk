@@ -1,0 +1,35 @@
+{
+ "actions": [],
+ "autoname": "WO-.#####",
+ "creation": "2026-11-29 23:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["subject", "customer", "technician", "priority", "status", "scheduled_date", "address", "description", "completion_note"],
+ "fields": [
+  {"fieldname": "subject", "fieldtype": "Data", "label": "Subject", "reqd": 1, "in_list_view": 1, "in_global_search": 1},
+  {"fieldname": "customer", "fieldtype": "Data", "label": "Customer", "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "technician", "fieldtype": "Link", "label": "Technician", "options": "User", "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "priority", "fieldtype": "Select", "label": "Priority", "options": "\nLow\nMedium\nHigh\nUrgent", "default": "Medium", "in_standard_filter": 1},
+  {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "\nNew\nIn Progress\nDone\nCancelled", "default": "New", "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "scheduled_date", "fieldtype": "Date", "label": "Scheduled date", "in_list_view": 1},
+  {"fieldname": "address", "fieldtype": "Small Text", "label": "Address"},
+  {"fieldname": "description", "fieldtype": "Text", "label": "Description"},
+  {"fieldname": "completion_note", "fieldtype": "Small Text", "label": "Completion note", "depends_on": "eval:doc.status=='Done'"}
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-29 23:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Orbit Desk",
+ "name": "Orbit Work Order",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "email": 1, "print": 1, "read": 1, "role": "System Manager", "share": 1, "write": 1},
+  {"read": 1, "role": "All"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [{"color": "Blue", "title": "New"}, {"color": "Orange", "title": "In Progress"}, {"color": "Green", "title": "Done"}, {"color": "Red", "title": "Cancelled"}],
+ "title_field": "subject"
+}

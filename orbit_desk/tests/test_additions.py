@@ -220,3 +220,49 @@ class TestApprovals(unittest.TestCase):
 			frappe.set_user("Administrator")
 			frappe.delete_doc("ToDo", td.name, ignore_permissions=True)
 			frappe.delete_doc("ToDo", doc.name, ignore_permissions=True)
+
+
+class TestWorkOrders(unittest.TestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		make_user("test_od_tech@example.com", "Tech")
+		make_user("test_od_other@example.com", "Other")
+		frappe.db.commit()
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def make_wo(self, technician="test_od_tech@example.com"):
+		return frappe.get_doc({"doctype": "Orbit Work Order", "subject": "fix AC", "technician": technician, "customer": "Cust"}).insert(ignore_permissions=True)
+
+	def test_technician_moves_own(self):
+		wo = self.make_wo()
+		frappe.set_user("test_od_tech@example.com")
+		try:
+			r = additions.work_order_set_status(wo.name, "In Progress")
+			self.assertEqual(r["status"], "In Progress")
+		finally:
+			frappe.set_user("Administrator")
+			frappe.delete_doc("Orbit Work Order", wo.name, ignore_permissions=True)
+
+	def test_done_needs_note(self):
+		wo = self.make_wo()
+		frappe.set_user("test_od_tech@example.com")
+		try:
+			self.assertRaises(frappe.ValidationError, additions.work_order_set_status, wo.name, "Done")
+			r = additions.work_order_set_status(wo.name, "Done", "replaced filter")
+			self.assertEqual(r["status"], "Done")
+		finally:
+			frappe.set_user("Administrator")
+			frappe.delete_doc("Orbit Work Order", wo.name, ignore_permissions=True)
+
+	def test_other_user_denied_manager_ok(self):
+		wo = self.make_wo()
+		frappe.set_user("test_od_other@example.com")
+		try:
+			self.assertRaises(frappe.PermissionError, additions.work_order_set_status, wo.name, "In Progress")
+		finally:
+			frappe.set_user("Administrator")
+		r = additions.work_order_set_status(wo.name, "Cancelled")
+		self.assertEqual(r["status"], "Cancelled")
+		frappe.delete_doc("Orbit Work Order", wo.name, ignore_permissions=True)

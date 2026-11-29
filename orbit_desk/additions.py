@@ -289,3 +289,22 @@ def approvals_decide(todo, action=None):
 	td.status = "Closed"
 	td.save(ignore_permissions=True)
 	return {"ok": True, "state": "Done"}
+
+
+# ---------- 42: work orders for technicians ----------
+
+@frappe.whitelist()
+def work_order_set_status(name, status, note=None):
+	"""Technicians move their own work orders; managers move any."""
+	doc = frappe.get_doc("Orbit Work Order", name)
+	user = frappe.session.user
+	if doc.technician != user and "System Manager" not in frappe.get_roles():
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	if status not in ("New", "In Progress", "Done", "Cancelled"):
+		frappe.throw(_("Unknown status"))
+	doc.status = status
+	if note:
+		doc.completion_note = note
+	# The technician/manager check above is the gate; the DocType itself is read-only for non-managers.
+	doc.save(ignore_permissions=True)
+	return {"ok": True, "name": doc.name, "status": doc.status}
