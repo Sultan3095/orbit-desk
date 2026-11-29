@@ -244,13 +244,16 @@ with sync_playwright() as p:
 		go("/orbit-approvals"); page.wait_for_timeout(3500)
 		print("APPROVALS ROWS", page.evaluate("document.querySelectorAll('.od-ap-row').length"))
 		shot(page, "approvals")
-		go("/orbit-scan"); page.wait_for_timeout(2500); shot(page, "scan-count")
+		go("/orbit-scan"); page.wait_for_timeout(2500)
+		print("SCAN BUTTONS", page.evaluate("document.querySelectorAll('.od-sc .btn-group button').length"),
+			"WRAP HTML", page.evaluate("() => { const e = document.querySelector('.od-sc'); return e ? e.innerHTML.slice(0, 160) : 'no wrap'; }"))
+		shot(page, "scan-count")
 		go("/orbit-work-order"); page.wait_for_timeout(3500)
 		rows = page.query_selector_all(".list-row-container, .list-row")
 		print("WO LIST ROWS", len(rows))
 		shot(page, "work-orders")
 		try:
-			rows[0].click(); page.wait_for_timeout(5000)
+			go("/orbit-work-order/WO-00001"); page.wait_for_timeout(6000)
 			print("CHATTER BOX", page.evaluate("!!document.querySelector('.od-chatter')"), "STICKY HEAD", page.evaluate("() => { const e = document.querySelector('.form-page .page-head, .page-head'); return e ? getComputedStyle(e).position : null; }"))
 			shot(page, "work-order-form-chatter")
 		except Exception as e: print("wo form err", e)
