@@ -1,0 +1,100 @@
+{% extends "templates/web.html" %}
+{% block page_content %}
+<style>
+.od-book { max-width: 560px; margin: 24px auto; font-family: inherit; }
+.od-book .card { border: 1px solid #dde3ea; border-radius: 14px; padding: 22px; box-shadow: 0 6px 24px rgba(12,29,56,.08); }
+.od-book h1 { font-size: 22px; margin: 0 0 4px; color: #12284C; }
+.od-book p.sub { color: #64748b; margin: 0 0 18px; font-size: 14px; }
+.od-book label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; color: #1b2433; }
+.od-book input, .od-book select, .od-book textarea { width: 100%; border: 1px solid #dde3ea; border-radius: 9px; padding: 9px 12px; font-size: 14px; box-sizing: border-box; }
+.od-slots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.od-slot { border: 1px solid #dde3ea; border-radius: 8px; padding: 7px 13px; cursor: pointer; font-size: 14px; background: #fff; }
+.od-slot.sel { background: #14877f; color: #fff; border-color: #14877f; }
+.od-slot.off { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+.od-book .go { margin-top: 18px; width: 100%; background: #14877f; color: #fff; border: 0; border-radius: 10px; padding: 12px; font-size: 16px; cursor: pointer; }
+.od-book .go:disabled { opacity: .5; }
+.od-done { text-align: center; padding: 30px 10px; display: none; }
+.od-done h2 { color: #14877f; }
+.od-err { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+.od-hp { position: absolute; left: -9999px; }
+</style>
+<div class="od-book" dir="rtl">
+ <div class="card">
+  <div id="od-form">
+   <h1>احجز موعدك</h1>
+   <p class="sub">اختار الخدمة واليوم والساعة، وهنرجع نأكد معاك.</p>
+   <label>الخدمة</label>
+   <select id="od-service">
+    <option value="">— اختار —</option>
+    {% for s in services %}<option value="{{ s.name }}">{{ s.service_name }} ({{ s.duration_minutes }} دقيقة)</option>{% endfor %}
+   </select>
+   <label>اليوم</label>
+   <input type="date" id="od-date">
+   <label>الساعة</label>
+   <div class="od-slots" id="od-slots"></div>
+   <label>اسمك</label>
+   <input type="text" id="od-name" maxlength="140" placeholder="الاسم بالكامل">
+   <label>موبايلك</label>
+   <input type="tel" id="od-phone" maxlength="20" placeholder="01xxxxxxxxx">
+   <label>ملاحظات (اختياري)</label>
+   <textarea id="od-notes" rows="2" maxlength="1000"></textarea>
+   <input type="text" id="od-website" class="od-hp" tabindex="-1" autocomplete="off">
+   <div class="od-err" id="od-err"></div>
+   <button class="go" id="od-go" disabled>تأكيد الحجز</button>
+  </div>
+  <div class="od-done" id="od-done">
+   <h2>تم استلام الحجز ✅</h2>
+   <p id="od-done-line"></p>
+   <p>حالتك: قيد المراجعة — هنأكد معاك على موبايلك.</p>
+  </div>
+ </div>
+</div>
+<script>
+(function () {
+	var sel = null, $ = function (id) { return document.getElementById(id); };
+	function call(method, args) {
+		return new Promise(function (resolve, reject) {
+			frappe.call({ method: method, args: args, callback: function (r) { resolve(r.message); }, error: reject });
+		});
+	}
+	function refreshSlots() {
+		var s = $('od-service').value, d = $('od-date').value;
+		sel = null; $('od-go').disabled = true; $('od-slots').innerHTML = '';
+		if (!s || !d) return;
+		call('orbit_desk.booking.get_slots', { service: s, date: d }).then(function (r) {
+			var html = '';
+			(r.slots || []).forEach(function (sl) {
+				html += '<button type="button" class="od-slot' + (sl.free ? '' : ' off') + '" data-t="' + sl.time + '"' + (sl.free ? '' : ' disabled') + '>' + sl.time + '</button>';
+			});
+			$('od-slots').innerHTML = html || '<span style="color:#64748b">مفيش مواعيد متاحة في اليوم ده</span>';
+			Array.prototype.forEach.call(document.querySelectorAll('.od-slot:not(.off)'), function (b) {
+				b.onclick = function () {
+					Array.prototype.forEach.call(document.querySelectorAll('.od-slot'), function (x) { x.classList.remove('sel'); });
+					b.classList.add('sel'); sel = b.dataset.t; $('od-go').disabled = false;
+				};
+			});
+		});
+	}
+	$('od-service').onchange = refreshSlots; $('od-date').onchange = refreshSlots;
+	var d = new Date(); d.setDate(d.getDate() + 1);
+	$('od-date').value = d.toISOString().slice(0, 10);
+	$('od-go').onclick = function () {
+		$('od-err').style.display = 'none'; $('od-go').disabled = true;
+		call('orbit_desk.booking.book', {
+			service: $('od-service').value, date: $('od-date').value, time: sel,
+			customer_name: $('od-name').value, phone: $('od-phone').value,
+			notes: $('od-notes').value, website: $('od-website').value
+		}).then(function (r) {
+			if (r && r.name) {
+				$('od-form').style.display = 'none'; $('od-done').style.display = 'block';
+				$('od-done-line').textContent = 'رقم الحجز: ' + r.name + ' — يوم ' + r.date + ' الساعة ' + r.time;
+			} else { $('od-go').disabled = false; }
+		}, function (e) {
+			$('od-go').disabled = false;
+			$('od-err').textContent = (e && e.message) || 'حصلت مشكلة، جرب تاني';
+			$('od-err').style.display = 'block';
+		});
+	};
+})();
+</script>
+{% endblock %}

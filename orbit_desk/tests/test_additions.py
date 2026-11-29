@@ -266,3 +266,61 @@ class TestWorkOrders(unittest.TestCase):
 		r = additions.work_order_set_status(wo.name, "Cancelled")
 		self.assertEqual(r["status"], "Cancelled")
 		frappe.delete_doc("Orbit Work Order", wo.name, ignore_permissions=True)
+
+
+class TestBooking(unittest.TestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		if not frappe.db.exists("Orbit Service", "TestCut"):
+			frappe.get_doc({"doctype": "Orbit Service", "service_name": "TestCut", "duration_minutes": 30, "slot_minutes": 30, "open_time": "09:00:00", "close_time": "12:00:00"}).insert(ignore_permissions=True)
+		frappe.db.commit()
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def future(self, days=3):
+		return str(frappe.utils.add_days(frappe.utils.today(), days))
+
+	def test_services_listed_for_guest(self):
+		from orbit_desk import booking
+		frappe.set_user("Guest")
+		try:
+			services = booking.get_services()
+			self.assertTrue(any(s["name"] == "TestCut" for s in services))
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_slots_and_double_booking(self):
+		from orbit_desk import booking
+		day = self.future()
+		slots = booking.get_slots("TestCut", day)["slots"]
+		self.assertTrue(slots)
+		self.assertTrue(all(s["free"] for s in slots))
+		first = slots[0]["time"]
+		r = booking.book("TestCut", day, first, "Ahmed Test", "01001234567")
+		self.assertTrue(r["ok"])
+		slots2 = booking.get_slots("TestCut", day)["slots"]
+		self.assertFalse([s for s in slots2 if s["time"] == first][0]["free"])
+		self.assertRaises(frappe.ValidationError, booking.book, "TestCut", day, first, "Other Person", "01007654321")
+		frappe.delete_doc("Orbit Appointment", r["name"], ignore_permissions=True)
+
+	def test_booking_validation(self):
+		from orbit_desk import booking
+		self.assertRaises(frappe.ValidationError, booking.book, "TestCut", "2020-01-01", "09:00", "Ahmed Test", "01001234567")
+		self.assertRaises(frappe.ValidationError, booking.book, "TestCut", self.future(), "09:00", "A", "01001234567")
+		self.assertRaises(frappe.ValidationError, booking.book, "TestCut", self.future(), "09:00", "Ahmed Test", "abc")
+		self.assertRaises(frappe.ValidationError, booking.book, "NoSuchService", self.future(), "09:00", "Ahmed Test", "01001234567")
+		# honeypot returns ok without creating anything
+		before = frappe.db.count("Orbit Appointment")
+		r = booking.book("TestCut", self.future(), "09:00", "Bot", "01001234567", website="http://spam")
+		self.assertTrue(r["ok"])
+		self.assertEqual(frappe.db.count("Orbit Appointment"), before)
+
+	def test_cancel_frees_slot(self):
+		from orbit_desk import booking
+		day = self.future(4)
+		r = booking.book("TestCut", day, "10:00", "Ahmed Test", "01001234567")
+		frappe.db.set_value("Orbit Appointment", r["name"], "status", "Cancelled")
+		slots = booking.get_slots("TestCut", day)["slots"]
+		self.assertTrue([s for s in slots if s["time"] == "10:00"][0]["free"])
+		frappe.delete_doc("Orbit Appointment", r["name"], ignore_permissions=True)

@@ -1,0 +1,33 @@
+{
+ "actions": [],
+ "autoname": "field:service_name",
+ "creation": "2026-11-29 23:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["service_name", "duration_minutes", "slot_minutes", "open_time", "close_time", "disabled", "description"],
+ "fields": [
+  {"fieldname": "service_name", "fieldtype": "Data", "label": "Service name", "reqd": 1, "unique": 1, "in_list_view": 1},
+  {"fieldname": "duration_minutes", "fieldtype": "Int", "label": "Duration (minutes)", "default": "30", "in_list_view": 1},
+  {"fieldname": "slot_minutes", "fieldtype": "Int", "label": "Slot step (minutes)", "default": "30"},
+  {"fieldname": "open_time", "fieldtype": "Time", "label": "Opens at", "default": "09:00:00"},
+  {"fieldname": "close_time", "fieldtype": "Time", "label": "Closes at", "default": "17:00:00"},
+  {"fieldname": "disabled", "fieldtype": "Check", "label": "Disabled", "default": "0", "in_list_view": 1},
+  {"fieldname": "description", "fieldtype": "Small Text", "label": "Description"}
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-29 23:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Orbit Desk",
+ "name": "Orbit Service",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "role": "System Manager", "write": 1},
+  {"read": 1, "role": "All"}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "service_name"
+}
