@@ -85,9 +85,31 @@ def employee():
 	print("EMPLOYEE", emp.name)
 
 
+def additions():
+	"""Demo data for the Odoo-style additions (items 31-44)."""
+	if not frappe.db.exists("Orbit Service", "زيارة صيانة"):
+		frappe.get_doc({"doctype": "Orbit Service", "service_name": "زيارة صيانة", "duration_minutes": 60, "slot_minutes": 30, "open_time": "09:00:00", "close_time": "17:00:00", "description": "فني يجيلك لحد البيت"}).insert(ignore_permissions=True)
+	if not frappe.db.exists("Orbit Service", "استشارة"):
+		frappe.get_doc({"doctype": "Orbit Service", "service_name": "استشارة", "duration_minutes": 30, "slot_minutes": 30, "open_time": "10:00:00", "close_time": "16:00:00"}).insert(ignore_permissions=True)
+	frappe.get_doc({"doctype": "Orbit Appointment", "customer_name": "أحمد علي", "phone": "01001234567", "service": "زيارة صيانة", "appointment_date": frappe.utils.add_days(frappe.utils.today(), 1), "start_time": "10:00", "status": "Confirmed"}).insert(ignore_permissions=True)
+	for i, (st, pr) in enumerate([("New", "High"), ("In Progress", "Urgent"), ("In Progress", "Medium"), ("Done", "Low")]):
+		frappe.get_doc({"doctype": "Orbit Work Order", "subject": ["تصليح تكييف فرع المعادي", "فحص موتور المصنع", "تركيب كاميرات المخزن", "صيانة دورية"][i],
+			"customer": "Customer 1", "technician": "Administrator", "status": st, "priority": pr,
+			"scheduled_date": frappe.utils.today(), "completion_note": "تم" if st == "Done" else None}).insert(ignore_permissions=True)
+	if not frappe.db.exists("Orbit Campaign", {"title": "عرض آخر السنة"}):
+		frappe.get_doc({"doctype": "Orbit Campaign", "title": "عرض آخر السنة", "channel": "Email", "subject": "خصم خاص ليك يا {name}",
+			"message": "أهلاً {name}، عندك خصم 20% من {company} لحد آخر الشهر.", "segment": "Manual",
+			"recipients": [{"identifier": "ahmed@orbit.example", "display_name": "أحمد"}, {"identifier": "salma@orbit.example", "display_name": "سلمى"}]}).insert(ignore_permissions=True)
+	frappe.get_doc({"doctype": "ToDo", "description": "راجع أمر الشغل الجديد", "allocated_to": "Administrator", "reference_type": "User", "reference_name": "Administrator"}).insert(ignore_permissions=True)
+	from orbit_desk import additions as _add
+	_add.set_today_pins(["ToDo", "User"])
+	print("ADDITIONS SEEDED")
+
+
 def run():
 	frappe.set_user("Administrator")
 	safe("setup_complete", mark_setup_complete)
+	safe("additions", additions)
 	safe("company", company)
 	safe("fiscal_year", fiscal_year)
 	safe("default_company", default_company)
