@@ -377,3 +377,19 @@ html.od-odoo #od-floating { top: 5px; z-index: 1055; }
 .od-td-cardnum { font-size: 26px; font-weight: 700; margin: 4px 0; }
 .od-td-cardsub { font-size: 11px; color: var(--od-muted); }
 .od-today-open { border: 1px solid var(--od-border); background: var(--od-surface-2); color: var(--od-text); border-radius: 8px; margin: 6px; }
+
+/* ---------- item 34: chatter ---------- */
+.od-chatter { margin: 14px 0; border: 1px solid var(--od-border); border-radius: 12px; background: var(--od-solid); overflow: hidden; }
+.od-ch-head { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--od-surface-2); color: var(--od-text); font-weight: 600; }
+.od-ch-count { color: var(--od-muted); font-weight: 400; }
+.od-ch-toggle { margin-inline-start: auto; background: none; border: 0; color: var(--od-muted); cursor: pointer; font-size: 15px; }
+.od-chatter.closed .od-ch-body { display: none; }
+.od-chatter.closed .od-ch-toggle { transform: rotate(-90deg); }
+.od-ch-list { max-height: 260px; overflow-y: auto; padding: 10px 14px; }
+.od-ch-row { padding: 7px 0; border-bottom: 1px dashed var(--od-border); }
+.od-ch-row:last-child { border-bottom: 0; }
+.od-ch-meta { font-size: 11px; color: var(--od-muted); }
+.od-ch-text { color: var(--od-text); font-size: 13px; margin-top: 2px; }
+.od-ch-empty { color: var(--od-muted); font-size: 13px; padding: 6px 0; }
+.od-ch-compose { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--od-border); }
+.od-ch-compose textarea { flex: 1; background: var(--od-surface-2); border: 1px solid var(--od-border); border-radius: 9px; color: var(--od-text); padding: 7px 10px; resize: vertical; }
