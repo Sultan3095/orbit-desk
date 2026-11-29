@@ -40,14 +40,21 @@ def search_anything(q):
 			break
 	out["doctypes"] = readable
 
-	for dt in readable[:3]:
+	targets = readable[:3]
+	if not targets:
+		# Nothing matched a screen or type: still try the documents people look for most.
+		for dt in ("ToDo", "Note", "Contact", "User", "Event", "File"):
+			if frappe.db.exists("DocType", dt) and frappe.has_permission(dt, "read"):
+				targets.append(dt)
+	for dt in targets[:5]:
 		meta = frappe.get_meta(dt)
 		cols = meta.get_valid_columns()
 		tf = meta.title_field if meta.title_field and meta.title_field in cols and meta.title_field != "name" else None
 		fields = ["name", "modified"] + ([tf] if tf else [])
-		or_filters = {"name": ["like", f"%{q}%"]}
-		if tf:
-			or_filters[tf] = ["like", f"%{q}%"]
+		or_filters = {}
+		for col in dict.fromkeys(["name", tf, "full_name", "title", "subject", "description"]):
+			if col and col in cols:
+				or_filters[col] = ["like", f"%{q}%"]
 		try:
 			rows = frappe.get_list(dt, fields=fields, or_filters=or_filters, order_by="modified desc", limit_page_length=5)
 		except Exception:

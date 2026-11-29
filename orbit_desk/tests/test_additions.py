@@ -41,9 +41,9 @@ class TestSearchPalette(unittest.TestCase):
 		frappe.db.commit()
 		frappe.set_user("test_od_noperms@example.com")
 		try:
-			r = additions.search_anything("user")
-			self.assertNotIn("User", r["doctypes"])
-			self.assertEqual(r["documents"], [])
+			r = additions.search_anything("doctype")
+			self.assertNotIn("DocType", r["doctypes"])
+			self.assertTrue(all(d["doctype"] != "DocType" for d in r["documents"]))
 		finally:
 			frappe.set_user("Administrator")
 

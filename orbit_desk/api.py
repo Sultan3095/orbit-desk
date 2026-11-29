@@ -140,10 +140,12 @@ def set_language(lang):
 
 def _resolve_doctype(slug_or_name):
 	"""Find a readable DocType from a URL slug or a name. Never trusts the input as a name."""
-	key = frappe.scrub(slug_or_name.replace("-", " ")) if slug_or_name else ""
+	def squash(x):
+		return "".join(ch for ch in str(x).lower() if ch.isalnum())
+	key = squash(slug_or_name) if slug_or_name else ""
 	mapping = frappe.cache.get_value("orbit_desk_slug_map")
 	if not mapping:
-		mapping = {frappe.scrub(d): d for d in frappe.get_all("DocType", pluck="name", limit_page_length=0)}
+		mapping = {squash(d): d for d in frappe.get_all("DocType", pluck="name", limit_page_length=0)}
 		frappe.cache.set_value("orbit_desk_slug_map", mapping, expires_in_sec=3600)
 	name = mapping.get(key)
 	if name and frappe.has_permission(name, "read"):
