@@ -147,6 +147,11 @@ class TestBoard(unittest.TestCase):
 
 def make_workflow():
 	name = "od test wf"
+	for st in ("Open", "Done"):
+		if not frappe.db.exists("Workflow State", st):
+			frappe.get_doc({"doctype": "Workflow State", "workflow_state_name": st}).insert(ignore_permissions=True)
+	if not frappe.db.exists("Workflow Action Master", "Finish"):
+		frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": "Finish"}).insert(ignore_permissions=True)
 	if frappe.db.exists("Workflow", name):
 		frappe.delete_doc("Workflow", name, ignore_permissions=True)
 		frappe.db.commit()
