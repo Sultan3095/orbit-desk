@@ -425,3 +425,17 @@ html.od-odoo #od-floating { top: 5px; z-index: 1055; }
 .od-sc-name { flex: 1; }
 .od-sc-qty { width: 90px; }
 .od-sc-ok { color: var(--od-good); font-weight: 700; }
+
+/* ---------- item 32: Odoo-style form ---------- */
+/* Sticky action bar: status + main buttons stay on screen while scrolling */
+.form-page .page-head, .form-page .page-head-content { position: sticky; top: 0; z-index: 60; }
+.form-page .page-head { background: var(--od-solid); border-bottom: 1px solid var(--od-border); border-radius: 0 0 12px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+/* Tabs like Odoo: clear active tab, gentle hover */
+.form-tabs-list { border-bottom: 2px solid var(--od-border); }
+.form-tabs-list .nav-item .nav-link { border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 10px 16px; font-weight: 600; color: var(--od-muted); background: transparent; }
+.form-tabs-list .nav-item .nav-link:hover { color: var(--od-text); border-bottom-color: var(--od-glow); }
+.form-tabs-list .nav-item .nav-link.active { color: var(--od-accent); border-bottom-color: var(--od-accent); background: transparent; }
+/* Status pill more visible */
+.indicator-pill, .standard-filter-section .indicator-pill { border-radius: 20px; font-weight: 600; }
+/* Primary action stands out like Odoo's main button */
+.form-page .primary-action, .page-head .primary-action { border-radius: 9px; box-shadow: 0 4px 12px var(--od-glow); }
