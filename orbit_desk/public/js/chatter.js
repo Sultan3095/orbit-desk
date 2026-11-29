@@ -46,5 +46,18 @@
 			}
 		});
 	} catch (e) {}
+	setInterval(() => {
+		try {
+			const frm = window.cur_frm;
+			if (!frm || !frm.docname || !frm.wrapper || (frm.is_new && frm.is_new())) return;
+			const w = frm.wrapper.get(0);
+			if (!w || !document.contains(w) || w.querySelector('.od-chatter')) return;
+			const el = box(frm);
+			el.querySelector('.od-ch-title').textContent = '💬 ' + t('title');
+			el.querySelector('.od-ch-send').textContent = t('send');
+			el.querySelector('textarea').placeholder = t('ph');
+			fill(frm, el);
+		} catch (e) {}
+	}, 1500);
 	window.OrbitChatter = true;
 })();

@@ -18,11 +18,11 @@ frappe.pages['orbit-scan'].on_page_load = function (wrapper) {
 	function setMode(m) { mode = m; lines = []; dn = null; render(); }
 	function render() {
 		$wrap.empty();
-		const $mode = $('<div class="btn-group" style="margin-bottom:10px"></div>').appendTo($wrap);
-		const $bCount = $('<button class="btn btn-sm"></button>').text(t('count')).appendTo($mode);
-		const $bDel = $('<button class="btn btn-sm"></button>').text(t('delivery')).appendTo($mode);
-		$bCount.addClass(mode === 'count' ? 'btn-primary' : 'btn-default');
-		$bDel.addClass(mode === 'delivery' ? 'btn-primary' : 'btn-default');
+		const $mode = $('<div class="od-sc-mode"></div>').appendTo($wrap);
+		const $bCount = $('<button type="button"></button>').text(t('count')).appendTo($mode);
+		const $bDel = $('<button type="button"></button>').text(t('delivery')).appendTo($mode);
+		$bCount.toggleClass('active', mode === 'count');
+		$bDel.toggleClass('active', mode === 'delivery');
 		$bCount.on('click', () => setMode('count')); $bDel.on('click', () => setMode('delivery'));
 		if (mode === 'count') renderCount(); else renderDelivery();
 	}

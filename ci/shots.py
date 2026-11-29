@@ -255,14 +255,12 @@ with sync_playwright() as p:
 		shot(page, "work-orders")
 		try:
 			go("/orbit-work-order/WO-00001"); page.wait_for_timeout(6000)
+			print("CUR FRM", page.evaluate("() => { try { return (window.cur_frm ? cur_frm.doctype + '/' + cur_frm.docname : 'none'); } catch (e) { return 'err'; } }"))
 			print("CHATTER BOX", page.evaluate("!!document.querySelector('.od-chatter')"), "STICKY HEAD", page.evaluate("() => { const e = document.querySelector('.form-page .page-head, .page-head'); return e ? getComputedStyle(e).position : null; }"))
 			shot(page, "work-order-form-chatter")
 		except Exception as e: print("wo form err", e)
 		try:
-			go("/orbit-studio"); page.wait_for_timeout(4000)
-			page.fill(".od-stu-pick input", "ToDo"); page.wait_for_timeout(1500)
-			page.evaluate("() => { const it = document.querySelector('.od-stu-pick .awesomplete li, .awesomplete li'); if (it) it.click(); }")
-			page.wait_for_timeout(2500)
+			go("/orbit-studio/ToDo"); page.wait_for_timeout(5000)
 			print("STUDIO ROWS", page.evaluate("document.querySelectorAll('.od-stu-row').length"))
 			shot(page, "studio-designer")
 			page.evaluate("() => { const b = document.querySelector('.od-stu-addbar'); if (b) b.click(); }")

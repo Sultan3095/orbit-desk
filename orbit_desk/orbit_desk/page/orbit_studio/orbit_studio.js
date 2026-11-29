@@ -101,11 +101,12 @@ frappe.pages['orbit-studio'].on_page_load = function (wrapper) {
 			.finally(() => $save.prop('disabled', false));
 	});
 
-	// Route option support so screenshots/tests can preselect a form.
-	if (frappe.route_options && frappe.route_options.dt) {
-		dtCtl.set_value(frappe.route_options.dt);
-		dt = frappe.route_options.dt;
+	// Deep link: /orbit-studio/<doctype> preselects a form (also used by screenshots).
+	const wanted = (frappe.get_route() || [])[1] || (frappe.route_options && frappe.route_options.dt);
+	if (wanted) {
 		frappe.route_options = null;
+		dt = wanted;
+		dtCtl.set_value(wanted);
 		loadFields();
 	}
 };
