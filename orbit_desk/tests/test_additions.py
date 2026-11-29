@@ -101,3 +101,45 @@ class TestChatter(unittest.TestCase):
 			self.assertRaises(frappe.PermissionError, additions.chatter_post, "ToDo", "x", "hi")
 		finally:
 			frappe.set_user("Administrator")
+
+
+class TestBoard(unittest.TestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+
+	def test_columns_for_todo(self):
+		td = frappe.get_doc({"doctype": "ToDo", "description": "od board test"}).insert(ignore_permissions=True)
+		r = additions.board_columns("ToDo")
+		self.assertEqual(r["doctype"], "ToDo")
+		self.assertIn("Open", r["options"])
+		open_col = [c for c in r["columns"] if c["status"] == "Open"][0]
+		self.assertTrue(any(c["name"] == td.name for c in open_col["cards"]))
+		self.assertTrue(r["can_write"])
+		frappe.delete_doc("ToDo", td.name, ignore_permissions=True)
+
+	def test_move_changes_status(self):
+		td = frappe.get_doc({"doctype": "ToDo", "description": "od board move"}).insert(ignore_permissions=True)
+		r = additions.board_move("ToDo", td.name, "Closed")
+		self.assertEqual(r["status"], "Closed")
+		self.assertEqual(frappe.db.get_value("ToDo", td.name, "status"), "Closed")
+		frappe.delete_doc("ToDo", td.name, ignore_permissions=True)
+
+	def test_move_rejects_bad_status(self):
+		td = frappe.get_doc({"doctype": "ToDo", "description": "od board bad"}).insert(ignore_permissions=True)
+		self.assertRaises(frappe.ValidationError, additions.board_move, "ToDo", td.name, "Flying")
+		frappe.delete_doc("ToDo", td.name, ignore_permissions=True)
+
+	def test_no_status_field_rejected(self):
+		self.assertRaises(frappe.ValidationError, additions.board_columns, "Comment")
+
+	def test_move_denied_without_write(self):
+		make_user("test_od_board@example.com")
+		frappe.db.commit()
+		frappe.set_user("test_od_board@example.com")
+		try:
+			self.assertRaises(frappe.PermissionError, additions.board_move, "User", "Administrator", "Active")
+		finally:
+			frappe.set_user("Administrator")

@@ -393,3 +393,16 @@ html.od-odoo #od-floating { top: 5px; z-index: 1055; }
 .od-ch-empty { color: var(--od-muted); font-size: 13px; padding: 6px 0; }
 .od-ch-compose { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--od-border); }
 .od-ch-compose textarea { flex: 1; background: var(--od-surface-2); border: 1px solid var(--od-border); border-radius: 9px; color: var(--od-text); padding: 7px 10px; resize: vertical; }
+
+/* ---------- item 36: kanban board ---------- */
+.od-kb { display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; padding-bottom: 10px; min-height: 300px; }
+.od-kb-col { flex: 0 0 250px; background: var(--od-surface-2); border: 1px solid var(--od-border); border-radius: 12px; padding: 8px; }
+.od-kb-col.over { outline: 2px dashed var(--od-accent); }
+.od-kb-head { font-weight: 700; padding: 4px 6px 8px; color: var(--od-text); }
+.od-kb-n { color: var(--od-muted); font-weight: 400; font-size: 12px; }
+.od-kb-body { display: flex; flex-direction: column; gap: 7px; min-height: 40px; }
+.od-kb-card { background: var(--od-solid); border: 1px solid var(--od-border); border-radius: 9px; padding: 9px 10px; cursor: pointer; color: var(--od-text); }
+.od-kb-card[draggable="true"] { cursor: grab; }
+.od-kb-card.dragging { opacity: .5; }
+.od-kb-card:hover { border-color: var(--od-accent); }
+.od-kb-empty { color: var(--od-muted); font-size: 12px; text-align: center; padding: 10px 0; }
