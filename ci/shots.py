@@ -259,6 +259,8 @@ with sync_playwright() as p:
 			print("CH ERR", page.evaluate("() => window.odChErr || 'none'"))
 			print("CH MANUAL", page.evaluate("() => { try { const frm = cur_frm; const d = document.createElement('div'); d.className = 'od-probe'; const a = frm.wrapper.get(0).querySelector('.form-footer, .form-dashboard, .layout-main'); (a && a.parentNode ? a.parentNode : frm.wrapper.get(0)).insertBefore(d, a ? a.nextSibling : null); const r = d.getBoundingClientRect(); const out = 'ok anchor=' + (a ? a.className : 'none') + ' y=' + Math.round(r.y); d.remove(); return out; } catch (e) { return 'ERR ' + e.message; } }"))
 			print("CHATTER BOX", page.evaluate("!!document.querySelector('.od-chatter')"), "STICKY HEAD", page.evaluate("() => { const e = document.querySelector('.form-page .page-head, .page-head'); return e ? getComputedStyle(e).position : null; }"))
+			page.evaluate("() => { const e = document.querySelector('.od-chatter'); if (e) e.scrollIntoView({block: 'center'}); }")
+			page.wait_for_timeout(800)
 			shot(page, "work-order-form-chatter")
 		except Exception as e: print("wo form err", e)
 		try:
