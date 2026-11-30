@@ -6,8 +6,11 @@
 	const T = { title: ['Follow-up', 'متابعة'], ph: ['Write a note…', 'اكتب ملاحظة…'], send: ['Post', 'أرسل'], empty: ['No notes yet', 'مفيش ملاحظات لسه'], open: ['Open thread', 'افتح المتابعة'] };
 	const t = (k) => (T[k] || [])[isAr() ? 1 : 0] || k;
 
+	function frmEl(frm) {
+		return (frm.wrapper && frm.wrapper.get) ? frm.wrapper.get(0) : frm.wrapper;
+	}
 	function box(frm) {
-		let el = frm.wrapper.get(0).querySelector('.od-chatter');
+		let el = frmEl(frm).querySelector('.od-chatter');
 		if (el) return el;
 		el = document.createElement('div'); el.className = 'od-chatter';
 		el.innerHTML = '<div class="od-ch-head"><span class="od-ch-title"></span> <span class="od-ch-count"></span> <button type="button" class="od-ch-toggle">▾</button></div>' +
@@ -21,8 +24,9 @@
 			if (!text) return;
 			frappe.xcall('orbit_desk.additions.chatter_post', { doctype: frm.doctype, name: frm.docname, text }).then(() => { ta.value = ''; fill(frm, el); });
 		};
-		const anchor = frm.wrapper.get(0).querySelector('.form-footer, .form-dashboard, .layout-main');
-		(anchor && anchor.parentNode ? anchor.parentNode : frm.wrapper.get(0)).insertBefore(el, anchor ? anchor.nextSibling : null);
+		const host = frmEl(frm);
+		const anchor = host.querySelector('.form-footer, .form-dashboard, .layout-main');
+		(anchor && anchor.parentNode ? anchor.parentNode : host).insertBefore(el, anchor ? anchor.nextSibling : null);
 		return el;
 	}
 	function fill(frm, el) {
@@ -50,7 +54,7 @@
 		try {
 			const frm = window.cur_frm;
 			if (!frm || !frm.docname || !frm.wrapper || (frm.is_new && frm.is_new())) return;
-			const w = frm.wrapper.get(0);
+			const w = frmEl(frm);
 			if (!w || !document.contains(w) || w.querySelector('.od-chatter')) return;
 			const el = box(frm);
 			el.querySelector('.od-ch-title').textContent = '💬 ' + t('title');
