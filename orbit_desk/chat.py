@@ -298,6 +298,57 @@ def load_caption_file(docname):
 	return {"ok": True, "chars": len(text), "file": pick.file_name}
 
 
+_AI_SYSTEM = ("You are Orbit Mate, the assistant inside an ERPNext system. "
+	"Answer briefly and only about using ERP or ERPNext. If the user writes Arabic, answer in clear Egyptian Arabic; "
+	"otherwise answer in English. If you do not know, say you do not know. Never invent steps that do not exist.")
+
+_AI_DOWN = ("خدمة الذكاء الاصطناعي مش متاحة دلوقتي. جرّب تاني بعد شوية.\n"
+	"The AI service is unavailable right now. Please try again later.")
+
+
+def _ai_cfg():
+	"""AI settings, only when the user enabled AI answers and pasted a key. Off by default."""
+	try:
+		doc = frappe.get_single("Orbit Mate Settings")
+	except Exception:
+		return None
+	if not getattr(doc, "enabled", 0) or not doc.get_password("api_key"):
+		return None
+	return doc
+
+
+def _ai_answer(question):
+	"""One call to the single configured provider (Groq). No fallback provider. Only the
+	question text and the system prompt leave ERPNext; no customer data or documents."""
+	cfg = _ai_cfg()
+	if not cfg:
+		return None
+	try:
+		import requests
+		r = requests.post(
+			"https://api.groq.com/openai/v1/chat/completions",
+			headers={"Authorization": "Bearer " + cfg.get_password("api_key")},
+			json={
+				"model": cfg.model or "llama-3.3-70b-versatile",
+				"max_tokens": 500,
+				"temperature": 0.3,
+				"messages": [
+					{"role": "system", "content": _AI_SYSTEM},
+					{"role": "user", "content": question},
+				],
+			},
+			timeout=20,
+		)
+		if r.status_code != 200:
+			raise RuntimeError("provider returned status " + str(r.status_code))
+		text = (r.json()["choices"][0]["message"]["content"] or "").strip()
+	except Exception:
+		return {"found": False, "ai_error": True, "answer": _AI_DOWN}
+	if not text:
+		return None
+	return {"found": True, "ai": True, "answer": text}
+
+
 @frappe.whitelist()
 def ask(question, lang=None):
 	question = (question or "").strip()[:400]
@@ -312,6 +363,9 @@ def ask(question, lang=None):
 		return video
 	hits = search(question)
 	if not hits:
+		ai = _ai_answer(question)
+		if ai is not None:
+			return ai
 		return {"found": False, "answer": "لم أجد إجابة عن هذا السؤال في التوثيق." if ar else "I did not find anything about this in the documentation."}
 	top = hits[0][1]
 	tr = _IDX.get("ar", {}).get(str(top.get("i"))) if ar else None

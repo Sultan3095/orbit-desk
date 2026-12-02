@@ -106,10 +106,28 @@ def additions():
 	print("ADDITIONS SEEDED")
 
 
+def mate():
+	"""Sample Orbit Mate brain rows (made-up demo data only)."""
+	if frappe.db.exists("DocType", "Orbit Chat QA"):
+		if not frappe.db.exists("Orbit Chat QA", {"question": ["like", "%عرض سعر لعميل جديد%"]}):
+			frappe.get_doc({"doctype": "Orbit Chat QA", "question": "إزاي أعمل عرض سعر لعميل جديد؟",
+				"answer": "من قائمة المبيعات اختار عرض سعر (Quotation) ودوس جديد، حدد العميل والأصناف والأسعار، وبعدها اعتمده وابعتله على الإيميل من نفس الشاشة."}).insert(ignore_permissions=True)
+		if not frappe.db.exists("Orbit Chat QA", {"question": ["like", "%password%"]}):
+			frappe.get_doc({"doctype": "Orbit Chat QA", "question": "How do I reset a user's password?",
+				"answer": "Open the User list, pick the user, and use Set New Password from the actions menu. The user gets an email with the new password."}).insert(ignore_permissions=True)
+	if frappe.db.exists("DocType", "Orbit Chat Video"):
+		if not frappe.db.exists("Orbit Chat Video", {"title": ["like", "%شرح إنشاء فاتورة%"]}):
+			frappe.get_doc({"doctype": "Orbit Chat Video", "title": "شرح إنشاء فاتورة مبيعات (فيديو تجريبي)",
+				"video_url": "https://youtu.be/dQw4w9WgXcQ",
+				"transcript": "أهلا بيكم في الشرح\nالنهارده هنشوف إزاي نعمل فاتورة مبيعات خطوة بخطوة\nنفتح قائمة الحسابات ونختار فاتورة مبيعات جديدة\nنحدد العميل ونضيف الأصناف والكميات\nنراجع الضرائب والإجمالي ونعمل اعتماد للفاتورة"}).insert(ignore_permissions=True)
+	print("MATE SEEDED")
+
+
 def run():
 	frappe.set_user("Administrator")
 	safe("setup_complete", mark_setup_complete)
 	safe("additions", additions)
+	safe("mate", mate)
 	safe("company", company)
 	safe("fiscal_year", fiscal_year)
 	safe("default_company", default_company)

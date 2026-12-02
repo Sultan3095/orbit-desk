@@ -6,7 +6,7 @@
 		title: ['Orbit Mate', 'أوربت ميت'], ph: ['Ask about any module...', 'اسأل عن أي وحدة...'], send: ['Send', 'إرسال'],
 		hello: ['Ask me how to do something in ERPNext. I answer only from the documentation.', 'اسألني كيف تعمل أي شيء في ERPNext. أجيب من التوثيق فقط.'],
 		src: ['Sources', 'المصادر'], think: ['Searching...', 'جارٍ البحث...'], err: ['Something went wrong.', 'حدث خطأ.'],
-		custom: ['Your answer', 'إجابتك المخصصة']
+		custom: ['Your answer', 'إجابتك المخصصة'], ai: ['AI answer (Groq)', 'رد ذكاء اصطناعي (Groq)']
 	};
 	const t = (k) => T[k][isAr() ? 1 : 0];
 	const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,6 +32,8 @@
 				let h;
 				if (r.found && r.custom) {
 					h = '<div class="od-ans">' + esc(r.answer).replace(/\n/g, '<br>') + '</div><div class="od-src"><small>' + esc(t('custom')) + '</small></div>';
+				} else if (r.found && r.ai) {
+					h = '<div class="od-ans">' + esc(r.answer).replace(/\n/g, '<br>') + '</div><div class="od-src"><small>' + esc(t('ai')) + '</small></div>';
 				} else if (r.found) {
 					const i = r.answer.indexOf('\n');
 					h = i < 0 ? esc(r.answer) : '<span class="od-lead">' + esc(r.answer.slice(0, i)) + '</span><div class="od-ans">' + esc(r.answer.slice(i + 1)).replace(/\n/g, '<br>') + '</div>';

@@ -1,7 +1,7 @@
 name: Screenshots
 on:
   push:
-    branches: [orbit-desk-theme, orbit-desk-chatbot, odoo-additions, odoo-studio]
+    branches: [orbit-desk-theme, orbit-desk-chatbot, odoo-additions, odoo-studio, orbit-mate-groq]
   workflow_dispatch:
 jobs:
   shots:

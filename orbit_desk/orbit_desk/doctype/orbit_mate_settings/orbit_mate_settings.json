@@ -1,0 +1,29 @@
+{
+ "actions": [],
+ "creation": "2026-12-02 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["section_ai", "setup_note", "enabled", "provider", "model", "api_key"],
+ "fields": [
+  {"fieldname": "section_ai", "fieldtype": "Section Break", "label": "AI provider (optional / اختياري)"},
+  {"fieldname": "setup_note", "fieldtype": "HTML", "label": "Setup", "options": "<b>خطوات التشغيل:</b> 1) اعمل حساب Groq مجاني من console.groq.com (مش محتاج كارت). 2) من Data Controls فعّل <b>Zero Data Retention</b> عشان أسئلة العملاء ما تتحفظش عندهم. 3) اعمل API key وحطّه تحت. 4) فعّل Enable. الـ AI بيوصله نص السؤال بس، مفيش بيانات عملاء أو مستندات بتخرج من ERPNext. جرّب الأول بأسئلة تجريبية.<br><br><b>Setup:</b> 1) Create a free Groq account at console.groq.com (no card needed). 2) In Data Controls enable <b>Zero Data Retention</b> so customer questions are not stored on their side. 3) Create an API key and paste it below. 4) Switch Enable on. Only the question text is sent to the AI; no customer data or documents leave ERPNext. Test with made-up questions first."},
+  {"fieldname": "enabled", "fieldtype": "Check", "label": "Enable AI answers / تشغيل إجابات الذكاء الاصطناعي", "default": "0", "description": "Off by default. While off, nothing is sent outside ERPNext. / مقفول افتراضياً. طول ما هو مقفول مفيش أي حاجة بتخرج من ERPNext."},
+  {"fieldname": "provider", "fieldtype": "Select", "label": "Provider", "options": "groq", "default": "groq", "read_only": 1, "description": "One provider only. No automatic fallback to another provider. / مزود واحد بس. مفيش تحويل تلقائي لمزود تاني."},
+  {"fieldname": "model", "fieldtype": "Data", "label": "Model", "default": "llama-3.3-70b-versatile"},
+  {"fieldname": "api_key", "fieldtype": "Password", "label": "Groq API key"}
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-02 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Orbit Desk",
+ "name": "Orbit Mate Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "role": "System Manager", "write": 1}
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
