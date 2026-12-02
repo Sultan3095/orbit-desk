@@ -36,6 +36,8 @@ jobs:
           bench set-config -g redis_queue redis://127.0.0.1:6379
           bench set-config -g redis_socketio redis://127.0.0.1:6379
           bench new-site t.local --mariadb-root-password root --admin-password admin --no-mariadb-socket
+          bench get-app erpnext --branch ${{ matrix.frappe }}
+          bench --site t.local install-app erpnext
           bench get-app orbit_desk $GITHUB_WORKSPACE
           bench --site t.local install-app orbit_desk
           bench --site t.local set-config allow_tests true
