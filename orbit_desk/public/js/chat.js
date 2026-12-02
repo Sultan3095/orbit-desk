@@ -22,7 +22,16 @@
 		document.body.appendChild(btn); document.body.appendChild(panel);
 		log = panel.querySelector('.od-chat-log'); input = panel.querySelector('input');
 		add('bot', esc(t('hello')));
-		btn.onclick = () => { panel.classList.toggle('open'); if (panel.classList.contains('open')) input.focus(); };
+		let briefDone = false;
+		btn.onclick = () => {
+			panel.classList.toggle('open');
+			if (!panel.classList.contains('open')) return;
+			input.focus();
+			if (briefDone) return; briefDone = true;
+			frappe.xcall('orbit_desk.work.brief', { lang: isAr() ? 'ar' : 'en' }).then(r => {
+				if (r && r.show && r.answer) add('bot', '<div class="od-ans">' + esc(r.answer).replace(/\n/g, '<br>') + '</div>');
+			}).catch(() => {});
+		};
 		panel.querySelector('.od-chat-x').onclick = () => panel.classList.remove('open');
 		panel.querySelector('form').onsubmit = (e) => {
 			e.preventDefault(); const q = input.value.trim(); if (!q) return; input.value = '';

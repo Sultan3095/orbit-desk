@@ -12,3 +12,10 @@ web_include_css = ["/assets/orbit_desk/css/orbit_desk.css", "/assets/orbit_desk/
 web_include_js = ["/assets/orbit_desk/js/login.js"]
 
 boot_session = "orbit_desk.api.extend_boot"
+
+# Orbit Mate: pre-build each desk user's morning ToDo summary (06:00 server time).
+scheduler_events = {
+	"cron": {
+		"0 6 * * *": ["orbit_desk.work.daily_briefs"]
+	}
+}

@@ -359,9 +359,22 @@ def ask(question, lang=None):
 	ar = (lang or ("ar" if is_arabic(question) else "en")).startswith("ar")
 	if not question:
 		return {"found": False, "answer": "اكتب سؤالك." if ar else "Type a question."}
+	from orbit_desk import work
+	conf = work.confirm_answer(question, ar)
+	if conf is not None:
+		return conf
 	custom = _brain_answer(question)
 	if custom is not None:
 		return {"found": True, "custom": True, "answer": custom}
+	pending = work.pending_answer(question, ar)
+	if pending is not None:
+		return {"found": True, "work": True, "answer": pending}
+	txn = work.txn_answer(question, ar)
+	if txn is not None:
+		return txn
+	create = work.create_answer(question, ar)
+	if create is not None:
+		return create
 	video = _video_answer(question)
 	if video is not None:
 		return video
