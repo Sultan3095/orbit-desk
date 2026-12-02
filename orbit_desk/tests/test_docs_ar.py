@@ -72,11 +72,12 @@ class TestArabicDocsIndex(unittest.TestCase):
 		self.assertEqual([], bad)
 
 	def test_terminology_matches_glossary(self):
-		# "Lead" follows the official ERPNext Arabic glossary (مبادرة البيع),
-		# never the older MT choice فرصة تجارية.
+		# "Lead" is عميل محتمل (user's choice, overriding the official
+		# glossary's مبادرة البيع); never the older MT choices.
 		for i, a in self.ar.items():
-			self.assertNotIn("فرصة تجارية", a["x"], msg=f"doc {i}")
-			self.assertNotIn("فرصة تجارية", a["t"], msg=f"doc {i}")
+			for banned in ("فرصة تجارية", "مبادرة البيع", "الرصاص"):
+				self.assertNotIn(banned, a["x"], msg=f"doc {i}")
+				self.assertNotIn(banned, a["t"], msg=f"doc {i}")
 
 	def test_titles_have_no_underscores_in_arabic(self):
 		bad = [k for k, a in self.ar.items() if re.search(r"[؀-ۿ]_", a["t"])]
