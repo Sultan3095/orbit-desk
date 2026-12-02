@@ -312,7 +312,11 @@ def _ai_cfg():
 		doc = frappe.get_single("Orbit Mate Settings")
 	except Exception:
 		return None
-	if not getattr(doc, "enabled", 0) or not doc.get_password("api_key"):
+	try:
+		key = doc.get_password("api_key")
+	except Exception:
+		return None
+	if not getattr(doc, "enabled", 0) or not key:
 		return None
 	return doc
 
