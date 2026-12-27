@@ -5,7 +5,12 @@
 	const isAr = () => (frappe.boot.orbit_desk && frappe.boot.orbit_desk.lang || frappe.boot.lang) === 'ar';
 	const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 	const OPEN_DELAY = 110, CLOSE_DELAY = 320;
-	let bar, nav, more, pages = [], cache = {}, openTimer, closeTimer, current = null, built = false;
+	let bar, nav, more, pages = [], cache = {}, openTimer, closeTimer, current = null, built = false, modBtn = null, panel = null;
+	const WORDS = {
+		en: { modules: 'Modules', lang: 'Language', theme: 'Theme', none: 'No modules to show', label: 'Modules and language' },
+		ar: { modules: 'الموديولز', lang: 'اللغة', theme: 'المظهر', none: 'لا توجد موديولز', label: 'الموديولز واللغة' }
+	};
+	const words = () => isAr() ? WORDS.ar : WORDS.en;
 
 	function slug(s) { return (frappe.router && frappe.router.slug) ? frappe.router.slug(s) : String(s).toLowerCase().replace(/\s+/g, '-'); }
 	function push(path) { if (frappe.router && frappe.router.push_state) frappe.router.push_state(path); else window.location.assign(path); }
@@ -20,7 +25,7 @@
 		else frappe.set_route(slug(to));
 	}
 	function open_workspace(name) {
-		closeMenu();
+		closeMenu(); closePanel();
 		if (v16()) { const ws = pages.find(p => p.name === name); const first = ws && ws.first; if (first) return push(first); return push('/desk/' + ((frappe.router && frappe.router.shell_slug) ? frappe.router.shell_slug(name) : slug(name))); }
 		frappe.set_route(slug(name));
 	}
@@ -121,8 +126,12 @@
 		if (built || !document.body) return; built = true;
 		bar = document.createElement('div'); bar.id = 'od-topbar'; bar.setAttribute('role', 'navigation');
 		bar.innerHTML = '<button type="button" class="od-tb-side" title="Sidebar" aria-label="Sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>' +
-			'<a class="od-tb-brand" href="/' + ((window.location.pathname.indexOf('/desk') === 0) ? 'desk' : 'app') + '"><span class="od-tb-logo">E</span><span class="od-tb-co"></span></a><nav class="od-tb-nav"></nav>';
+			'<a class="od-tb-brand" href="/' + ((window.location.pathname.indexOf('/desk') === 0) ? 'desk' : 'app') + '"><span class="od-tb-logo">E</span><span class="od-tb-co"></span></a><nav class="od-tb-nav"></nav>' +
+			'<div class="od-tb-right"><button type="button" class="od-tb-mod" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(words().label) + '" title="' + esc(words().label) + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
+			'<div id="od-mod-panel" role="dialog" aria-label="' + esc(words().label) + '" hidden></div>';
 		document.body.appendChild(bar); nav = bar.querySelector('.od-tb-nav'); publishMetrics();
+		modBtn = bar.querySelector('.od-tb-mod'); panel = bar.querySelector('#od-mod-panel');
+		modBtn.onclick = (e) => { e.stopPropagation(); togglePanel(); };
 		bar.querySelector('.od-tb-co').textContent = (frappe.boot && (frappe.boot.sysdefaults && frappe.boot.sysdefaults.company)) || (frappe.defaults && frappe.defaults.get_default && frappe.defaults.get_default('company')) || 'ERPNext';
 		bar.querySelector('.od-tb-side').onclick = () => { const on = document.documentElement.classList.toggle('od-show-sidebar'); try { localStorage.setItem('od_sidebar', on ? '1' : '0'); } catch (e) {} };
 		more = document.createElement('a'); more.className = 'od-ws od-more'; more.tabIndex = 0; more.innerHTML = (isAr() ? 'المزيد' : 'More') + ' \u25be'; more.style.display = 'none';
@@ -136,6 +145,38 @@
 			nav.appendChild(more); markActive(); setTimeout(fit, 50); setTimeout(fit, 600);
 		}).catch(() => {});
 	}
+	/* ---------- module panel: the chevron in the bar drops down every module card plus the
+	   language and theme switches. It hangs from the bar (never floats over the page head),
+	   and closes on a pick, a click away, Escape, scroll or a route change. ---------- */
+	function renderPanel() {
+		if (!panel) return;
+		const w = words(), od = window.OrbitDesk || {}, themes = od.themes || [];
+		const curTheme = od.theme ? od.theme() : document.documentElement.getAttribute('data-orbit-theme');
+		const curLang = od.lang ? od.lang() : ((frappe.boot && frappe.boot.lang) === 'ar' ? 'ar' : 'en');
+		let h = '<div class="od-mp-head">' + esc(w.modules) + '</div>';
+		if (!pages.length) h += '<div class="od-mp-empty">' + esc(w.none) + '</div>';
+		else {
+			h += '<div class="od-mp-grid">';
+			pages.forEach(p => { h += '<a class="od-mp-card" data-ws="' + esc(p.name) + '" href="#" title="' + esc(p.title) + '">' + (window.OrbitIcons ? window.OrbitIcons.html(p.name) : '') + '<b>' + esc(p.title) + '</b></a>'; });
+			h += '</div>';
+		}
+		h += '<div class="od-mp-sep"></div><div class="od-mp-row"><span>' + esc(w.lang) + '</span>' +
+			'<button type="button" class="od-mp-pill od-mp-lang" data-lang="en" aria-pressed="' + (curLang !== 'ar') + '">English</button>' +
+			'<button type="button" class="od-mp-pill od-mp-lang" data-lang="ar" aria-pressed="' + (curLang === 'ar') + '">العربية</button></div>';
+		if (themes.length) {
+			h += '<div class="od-mp-row"><span>' + esc(w.theme) + '</span>';
+			themes.forEach(([v, n]) => { h += '<button type="button" class="od-mp-pill od-mp-theme" data-theme="' + esc(v) + '" aria-pressed="' + (v === curTheme) + '"><span class="od-swatch" data-t="' + esc(v) + '"></span>' + esc(od.t ? od.t(n) : n) + '</button>'; });
+			h += '</div>';
+		}
+		panel.innerHTML = h;
+		panel.querySelectorAll('.od-mp-card').forEach(a => { a.onclick = (ev) => { ev.preventDefault(); const name = a.dataset.ws; closePanel(); open_workspace(name); }; });
+		panel.querySelectorAll('.od-mp-lang').forEach(b => { b.onclick = () => { const l = b.dataset.lang; closePanel(); if (window.OrbitDesk && window.OrbitDesk.setLang) window.OrbitDesk.setLang(l); }; });
+		panel.querySelectorAll('.od-mp-theme').forEach(b => { b.onclick = () => { if (window.OrbitDesk && window.OrbitDesk.setTheme) window.OrbitDesk.setTheme(b.dataset.theme); closePanel(); }; });
+	}
+	function openPanel() { if (!panel || !modBtn) return; renderPanel(); panel.hidden = false; modBtn.classList.add('on'); modBtn.setAttribute('aria-expanded', 'true'); requestAnimationFrame(() => panel.classList.add('open')); }
+	function closePanel() { if (!panel || panel.hidden) return; panel.classList.remove('open'); panel.hidden = true; if (modBtn) { modBtn.classList.remove('on'); modBtn.setAttribute('aria-expanded', 'false'); } }
+	function togglePanel() { if (!panel) return; if (panel.hidden) openPanel(); else closePanel(); }
+
 	function markActive() {
 		if (!nav) return; const r = (frappe.get_route && frappe.get_route()[1]) || '';
 		nav.querySelectorAll('.od-ws').forEach(a => a.classList.toggle('on', !!a.dataset.name && slug(a.dataset.name) === slug(r)));
@@ -158,7 +199,13 @@
 		if (!(frappe.session && frappe.session.user && frappe.session.user !== 'Guest')) return;
 		markLayout();
 		if (document.documentElement.classList.contains('od-odoo')) build();
-		try { frappe.router.on('change', () => { markActive(); closeMenu(); markLayout(); publishMetrics(); setTimeout(publishMetrics, 500); }); } catch (e) {}
+		try { frappe.router.on('change', () => { markActive(); closeMenu(); closePanel(); markLayout(); publishMetrics(); setTimeout(publishMetrics, 500); }); } catch (e) {}
+		/* The panel is a dropdown, not a layer: any of these closes it, so it can never sit on
+		   top of the page head or its Save / Submit / Actions buttons. */
+		document.addEventListener('click', (e) => { if (panel && !panel.hidden && !panel.contains(e.target) && !(modBtn && modBtn.contains(e.target))) closePanel(); });
+		document.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Esc') closePanel(); });
+		document.addEventListener('scroll', () => { if (panel && !panel.hidden) closePanel(); }, true);
+		window.addEventListener('resize', () => closePanel());
 		publishMetrics(); setTimeout(publishMetrics, 400); setTimeout(publishMetrics, 1500);
 		setTimeout(markLayout, 1200); setTimeout(markLayout, 2500);
 		window.addEventListener('resize', () => { clearTimeout(rt2); rt2 = setTimeout(publishMetrics, 150); });
@@ -174,7 +221,7 @@
 		} catch (e) {}
 	}
 	markLayout();
-	window.OrbitTopbar = { refresh, build, fit, metrics: publishMetrics, layout: markLayout };
+	window.OrbitTopbar = { refresh, build, fit, metrics: publishMetrics, layout: markLayout, panel: { open: openPanel, close: closePanel, toggle: togglePanel } };
 	$(document).on('startup', () => setTimeout(start, 300));
 	$(function () { setTimeout(() => { if (!built) start(); }, 1800); });
 })();
