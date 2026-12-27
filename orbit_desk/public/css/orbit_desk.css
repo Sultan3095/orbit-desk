@@ -182,13 +182,13 @@ html.od-no-anim *, html.od-no-anim *::before, html.od-no-anim *::after { animati
 
 /* ===== Odoo-style top bar ===== */
 #od-topbar { display: none; }
-html.od-odoo #od-topbar { display: flex; align-items: center; gap: 6px; position: fixed; top: 0; inset-inline: 0; height: 46px; z-index: 1050; padding: 0 10px;
+html.od-odoo #od-topbar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; position: fixed; top: 0; inset-inline: 0; height: var(--od-bar-h, 46px); z-index: 1050; padding: 0 10px;
   background: var(--od-surface); border-bottom: 1px solid var(--od-border); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
-html.od-odoo body { padding-top: 46px; }
-html.od-odoo header.navbar, html.od-odoo .navbar.sticky-top { top: 46px; }
-html.od-odoo { --navbar-height: 46px; }
-html.od-odoo:has(header.navbar) { --navbar-height: 94px; }
-html.od-odoo .dock { top: 46px !important; height: calc(100vh - 46px) !important; }
+html.od-odoo body { padding-top: var(--od-bar-h, 46px); }
+html.od-odoo header.navbar, html.od-odoo .navbar.sticky-top { top: var(--od-bar-h, 46px); }
+html.od-odoo { --navbar-height: var(--od-bar-h, 46px); }
+html.od-odoo:has(header.navbar) { --navbar-height: calc(var(--od-bar-h, 46px) + 46px); }
+html.od-odoo .dock { top: var(--od-bar-h, 46px) !important; height: calc(100vh - var(--od-chrome-h, 46px)) !important; }
 /* v16 only: the bar is a normal first row of the desk instead of a fixed overlay. Fixed plus an
    offset still left the page head (title, status, Save/Submit/Cancel/Actions) sitting under the
    bar on some pages, and a fixed bar can cover it again at any zoom or window size. In flow it
@@ -196,9 +196,19 @@ html.od-odoo .dock { top: 46px !important; height: calc(100vh - 46px) !important
    first moves the dock, sidebar and main section to the row below. */
 html.od-odoo:not(:has(header.navbar)) body { flex-wrap: wrap; align-content: flex-start; }
 html.od-odoo:not(:has(header.navbar)) #od-topbar { position: static; order: -1; flex: 0 0 100%; width: 100%; }
-html.od-odoo:not(:has(header.navbar)) .main-section { flex: 1 1 0; min-width: 0; height: calc(100vh - 46px); }
-html.od-odoo:not(:has(header.navbar)) .body-sidebar-container { height: calc(100vh - 46px); }
-html.od-odoo:not(:has(header.navbar)) .dock { top: 0 !important; height: calc(100vh - 46px) !important; }
+html.od-odoo:not(:has(header.navbar)) .main-section { flex: 1 1 0; min-width: 0; height: calc(100vh - var(--od-chrome-h, 46px)); }
+html.od-odoo:not(:has(header.navbar)) .body-sidebar-container { height: calc(100vh - var(--od-chrome-h, 46px)); }
+html.od-odoo:not(:has(header.navbar)) .dock { top: 0 !important; height: calc(100vh - var(--od-chrome-h, 46px)) !important; }
+/* The same layout, driven by a class instead of :has(). topbar.js puts .od-no-navbar on <html>
+   when the desk has no classic navbar, so the bar is in flow on any browser - including one whose
+   :has() support is missing, where every rule above would drop out, the bar would stay fixed, the
+   document would scroll, and the sticky page head (title, status, Save, Submit, Cancel, Actions)
+   would pin to viewport 0 - exactly where the bar is. That is the bug being fixed here. */
+html.od-odoo.od-no-navbar body { flex-wrap: wrap; align-content: flex-start; padding-top: 0; overflow: hidden; }
+html.od-odoo.od-no-navbar #od-topbar { position: static; order: -1; flex: 0 0 100%; width: 100%; }
+html.od-odoo.od-no-navbar .main-section { flex: 1 1 0; min-width: 0; overflow: auto; height: calc(100vh - var(--od-chrome-h, 46px)); max-height: calc(100vh - var(--od-chrome-h, 46px)); }
+html.od-odoo.od-no-navbar .body-sidebar-container { height: calc(100vh - var(--od-chrome-h, 46px)); max-height: calc(100vh - var(--od-chrome-h, 46px)); }
+html.od-odoo.od-no-navbar .dock { top: 0 !important; height: calc(100vh - var(--od-chrome-h, 46px)) !important; }
 html.od-odoo:not(.od-show-sidebar) .layout-side-section, html.od-odoo:not(.od-show-sidebar) .desk-sidebar { display: none !important; }
 html.od-odoo:not(.od-show-sidebar) .layout-main-section-wrapper { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
 html.od-odoo:not(.od-show-sidebar) .body-sidebar-container, html.od-odoo:not(.od-show-sidebar) .body-sidebar { display: none !important; }
@@ -213,7 +223,10 @@ html.od-odoo:not(:has(header.navbar)) #od-floating { display: none !important; }
 .od-tb-brand { display: flex; align-items: center; gap: 8px; text-decoration: none !important; color: var(--od-text) !important; font-weight: 800; margin-inline: 4px 10px; flex: none; }
 .od-tb-logo { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--od-on-accent, #fff); background: linear-gradient(135deg, var(--od-accent), var(--od-accent-2)); font-weight: 800; }
 .od-tb-co { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.od-tb-nav { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; overflow: hidden; margin-inline-end: 230px; }
+/* One row, always: the workspaces scroll sideways instead of wrapping, so the bar's height can
+   never grow past --od-bar-h and push the layout offsets out of step. */
+.od-tb-nav { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-inline-end: 230px; }
+.od-tb-nav::-webkit-scrollbar { height: 0; }
 .od-ws { padding: 7px 12px; border-radius: 9px; color: var(--od-muted) !important; font-weight: 600; font-size: 13px; white-space: nowrap; text-decoration: none !important; cursor: pointer; transition: background .15s, color .15s; flex: none; }
 .od-ws:hover, .od-ws.hov { background: var(--od-surface-2); color: var(--od-text) !important; }
 .od-ws.on { color: var(--od-text) !important; box-shadow: inset 0 -2px 0 var(--od-accent); }
