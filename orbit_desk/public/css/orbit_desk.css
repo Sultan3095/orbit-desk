@@ -1,101 +1,8 @@
-/* Orbit Desk. Colours come from Frappe's own CSS variables, so there is almost no !important
-   and no DOM-shape dependence. Four themes, set on <html data-orbit-theme="...">. */
+/* Orbit Desk desk-only styles. Colours come from Frappe's own CSS variables, so there is almost
+   no !important and no DOM-shape dependence. Four themes, set on <html data-orbit-theme="...">.
+   Tokens, the Frappe variable mapping, the page background, keyframes and the font rule live in
+   orbit_tokens.css, which loads first on both the desk and the login page. */
 
-/* Tokens copied from the Orbit POS themes (style.css) so both products match. */
-:root, html[data-orbit-theme="orbit"] {
-  --od-accent: #1BA39C; --od-accent-2: #14877f; --od-on-accent: #fff; --od-warn: #F2A93B;
-  --od-bg: #0c1d38; --od-surface: #12284C; --od-surface-2: #163059; --od-border: #24406e;
-  --od-side: #091830; --od-text: #eef3fb; --od-muted: #9fb3d1; --od-glow: rgba(27,163,156,.30);
-  --od-good: #34d399; --od-danger: #f87171; --od-solid: #12284C;
-}
-html[data-orbit-theme="galaxy"] {
-  --od-accent: #8b6cff; --od-accent-2: #6d4fe6; --od-on-accent: #fff; --od-warn: #F2A93B;
-  --od-bg: #060413; --od-surface: rgba(22,15,52,.82); --od-surface-2: rgba(36,26,80,.85); --od-border: #2f2563;
-  --od-side: rgba(8,5,26,.9); --od-text: #ece8ff; --od-muted: #a79fd6; --od-glow: rgba(139,108,255,.30);
-  --od-good: #5ee9b5; --od-danger: #ff7b8f; --od-solid: #150f34;
-}
-html[data-orbit-theme="galaxy-black"] {
-  --od-accent: #8b6cff; --od-accent-2: #6d4fe6; --od-on-accent: #fff; --od-warn: #F2A93B;
-  --od-bg: #000000; --od-surface: rgba(12,8,28,.88); --od-surface-2: rgba(22,15,48,.9); --od-border: #231b4d;
-  --od-side: rgba(0,0,0,.92); --od-text: #ece8ff; --od-muted: #9a92c4; --od-glow: rgba(139,108,255,.26);
-  --od-good: #5ee9b5; --od-danger: #ff7b8f; --od-solid: #0a061a;
-}
-html[data-orbit-theme="light"] {
-  --od-accent: #14877f; --od-accent-2: #0f6e68; --od-on-accent: #fff; --od-warn: #d98a14;
-  --od-bg: #F1F5F9; --od-surface: #FFFFFF; --od-surface-2: #f6f8fa; --od-border: #dde3ea;
-  --od-side: #12284C; --od-text: #1b2433; --od-muted: #64748b; --od-glow: rgba(20,135,127,.16);
-  --od-good: #16a34a; --od-danger: #dc2626; --od-solid: #ffffff;
-}
-html[data-orbit-theme="dark"] {
-  --od-accent: #1BA39C; --od-accent-2: #14877f; --od-on-accent: #fff; --od-warn: #F2A93B;
-  --od-bg: #000000; --od-surface: #0d0d0d; --od-surface-2: #161616; --od-border: #262626;
-  --od-side: #000; --od-text: #f2f2f2; --od-muted: #8c8c8c; --od-glow: rgba(27,163,156,.22);
-  --od-good: #34d399; --od-danger: #f87171; --od-solid: #0d0d0d;
-}
-
-html[data-orbit-theme] {
-  --bg-color: var(--od-bg);
-  --fg-color: var(--od-surface);
-  --card-bg: var(--od-surface);
-  --modal-bg: var(--od-surface);
-  --navbar-bg: var(--od-surface);
-  --control-bg: var(--od-surface-2);
-  --control-bg-on-gray: var(--od-surface-2);
-  --bg-light-gray: var(--od-surface-2);
-  --disabled-control-bg: var(--od-surface-2);
-  --border-color: var(--od-border);
-  --dark-border-color: var(--od-border);
-  --text-color: var(--od-text);
-  --heading-color: var(--od-text);
-  --text-light: var(--od-muted);
-  --text-muted: var(--od-muted);
-  --text-dark: var(--od-text);
-  --primary: var(--od-accent);
-  --primary-color: var(--od-accent);
-  --btn-primary: var(--od-accent);
-  --sidebar-hover-color: var(--od-surface-2);
-  --sidebar-active-color: var(--od-surface-2);
-  --sidebar-border-color: var(--od-border);
-  --btn-default-hover-bg: var(--od-surface-2);
-  --btn-ghost-hover-bg: var(--od-surface-2);
-  --subtle-fg: var(--od-surface-2);
-  --subtle-accent: var(--od-surface-2);
-  --shadow-sm: 0 1px 3px rgba(0,0,0,.18);
-  --shadow-md: 0 6px 18px rgba(0,0,0,.22);
-  --shadow-lg: 0 16px 40px rgba(0,0,0,.30);
-  --od-radius: 12px; --sidebar-bg: var(--od-side);
-  --od-ease: cubic-bezier(.22,.8,.3,1);
-  color-scheme: dark;
-}
-html[data-orbit-theme="light"] { color-scheme: light; --shadow-md: 0 6px 18px rgba(20,32,44,.08); --shadow-lg: 0 16px 40px rgba(20,32,44,.14); }
-
-html[data-orbit-theme] body { background: var(--od-bg); color: var(--od-text); }
-html[data-orbit-theme="galaxy"] body {
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(139,108,255,.28), transparent 60%),
-    radial-gradient(900px 500px at 0% 100%, rgba(27,163,156,.20), transparent 60%),
-    radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent), radial-gradient(1px 1px at 90px 140px,#ffd9a0,transparent),
-    radial-gradient(1.5px 1.5px at 160px 70px,#fff,transparent), #060413;
-  background-size: auto, auto, 200px 200px, 200px 200px, 200px 200px, auto; background-attachment: fixed;
-}
-html[data-orbit-theme="galaxy-black"] body {
-  background:
-    radial-gradient(1000px 520px at 80% -10%, rgba(139,108,255,.16), transparent 60%),
-    radial-gradient(800px 440px at 0% 100%, rgba(27,163,156,.10), transparent 60%),
-    radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent), radial-gradient(1px 1px at 90px 140px,#ffd9a0,transparent),
-    radial-gradient(1.5px 1.5px at 160px 70px,#fff,transparent), #000;
-  background-size: auto, auto, 200px 200px, 200px 200px, 200px 200px, auto; background-attachment: fixed;
-}
-html[data-orbit-theme="orbit"] body { background: var(--od-bg); }
-
-/* Primary button */
-html[data-orbit-theme] .btn-primary, html[data-orbit-theme] .btn-primary-light:hover {
-  background: linear-gradient(135deg, var(--od-accent), var(--od-accent-2));
-  color: var(--od-on-accent); border-color: transparent;
-}
-html[data-orbit-theme] .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 6px 18px var(--od-glow); }
-html[data-orbit-theme] .btn { transition: transform .18s var(--od-ease), box-shadow .18s var(--od-ease), filter .18s; }
-html[data-orbit-theme] .btn:active { transform: scale(.97); }
 
 /* Navbar */
 html[data-orbit-theme] .navbar { backdrop-filter: blur(10px); border-bottom: 1px solid var(--od-border); }
@@ -132,8 +39,6 @@ html[dir="rtl"][data-orbit-theme] .desk-sidebar .standard-sidebar-item.selected 
 .od-icon[data-tone="g"] { background: linear-gradient(135deg,#64748b,#334155); }
 
 /* Page entry animation */
-@keyframes od-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes od-pop { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
 html[data-orbit-theme] .layout-main-section, html[data-orbit-theme] .page-head { animation: od-rise .38s var(--od-ease) both; }
 html[data-orbit-theme] .widget { animation: od-rise .45s var(--od-ease) both; }
 html[data-orbit-theme] .widget:nth-child(2) { animation-delay: .04s } html[data-orbit-theme] .widget:nth-child(3) { animation-delay: .08s }
@@ -226,34 +131,6 @@ html[data-orbit-theme] .dock, html[data-orbit-theme] #desk-dock { background: va
 html[data-orbit-theme] .dock-item { color: var(--od-muted); }
 html[data-orbit-theme] .dock-item:hover { color: var(--od-text); background: var(--od-glow); }
 
-/* Frappe v16 design tokens (surface-*, ink-*, outline-*). Mapped to our tokens, so
-   v16 widgets, number cards and report cards follow the theme with no DOM selectors. */
-html[data-orbit-theme], html[data-orbit-theme] body {
-  --surface-base: var(--od-bg);
-  --surface-white: var(--od-surface);
-  --surface-cards: var(--od-surface);
-  --surface-modal: var(--od-surface);
-  --surface-menu-bar: var(--od-surface);
-  --surface-sidebar: var(--od-surface);
-  --surface-gray-1: var(--od-surface-2);
-  --surface-gray-2: var(--od-surface-2);
-  --surface-gray-3: var(--od-border);
-  --surface-gray-4: var(--od-border);
-  --ink-white: var(--od-text);
-  --ink-gray-1: var(--od-text);
-  --ink-gray-2: var(--od-text);
-  --ink-gray-3: var(--od-text);
-  --ink-gray-4: var(--od-muted);
-  --ink-gray-5: var(--od-muted);
-  --ink-gray-6: var(--od-text);
-  --ink-gray-7: var(--od-text);
-  --ink-gray-8: var(--od-text);
-  --ink-gray-9: var(--od-text);
-  --outline-gray-1: var(--od-border);
-  --outline-gray-2: var(--od-border);
-  --outline-gray-3: var(--od-border);
-  --outline-gray-4: var(--od-border);
-}
 html[data-orbit-theme] .widget, html[data-orbit-theme] .number-widget-box, html[data-orbit-theme] .widget.number-widget-box {
   background-color: var(--od-surface); color: var(--od-text); }
 .od-emp { scroll-margin-top: 110px; }
@@ -295,7 +172,6 @@ html[data-orbit-theme] .active-sidebar .item-anchor, html[data-orbit-theme] .act
 @font-face { font-family: 'Orbit Cairo'; src: url('/assets/orbit_desk/fonts/Cairo-VF.ttf') format('truetype'); font-weight: 200 1000; font-display: swap; }
 @font-face { font-family: 'Orbit Tajawal'; src: url('/assets/orbit_desk/fonts/Tajawal-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Orbit Tajawal'; src: url('/assets/orbit_desk/fonts/Tajawal-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
-html[data-orbit-theme] body, html[data-orbit-theme] .form-control, html[data-orbit-theme] .btn { font-family: var(--od-font, inherit); }
 html[data-od-density="compact"] body { font-size: 12.5px; }
 html[data-od-density="compact"] .list-row { padding-block: 5px; }
 html[data-od-density="compact"] .form-control, html[data-od-density="compact"] .btn { padding-block: 3px; }
