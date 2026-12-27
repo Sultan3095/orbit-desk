@@ -122,12 +122,12 @@
 		bar = document.createElement('div'); bar.id = 'od-topbar'; bar.setAttribute('role', 'navigation');
 		bar.innerHTML = '<button type="button" class="od-tb-side" title="Sidebar" aria-label="Sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>' +
 			'<a class="od-tb-brand" href="/' + ((window.location.pathname.indexOf('/desk') === 0) ? 'desk' : 'app') + '"><span class="od-tb-logo">E</span><span class="od-tb-co"></span></a><nav class="od-tb-nav"></nav>';
-		document.body.appendChild(bar); nav = bar.querySelector('.od-tb-nav');
+		document.body.appendChild(bar); nav = bar.querySelector('.od-tb-nav'); publishMetrics();
 		bar.querySelector('.od-tb-co').textContent = (frappe.boot && (frappe.boot.sysdefaults && frappe.boot.sysdefaults.company)) || (frappe.defaults && frappe.defaults.get_default && frappe.defaults.get_default('company')) || 'ERPNext';
 		bar.querySelector('.od-tb-side').onclick = () => { const on = document.documentElement.classList.toggle('od-show-sidebar'); try { localStorage.setItem('od_sidebar', on ? '1' : '0'); } catch (e) {} };
 		more = document.createElement('a'); more.className = 'od-ws od-more'; more.tabIndex = 0; more.innerHTML = (isAr() ? 'المزيد' : 'More') + ' \u25be'; more.style.display = 'none';
 		more.addEventListener('mouseenter', () => { clearTimeout(closeTimer); openMore(); }); more.addEventListener('mouseleave', scheduleClose);
-		let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 150); });
+		let rt, rt2; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 150); });
 		(v16() ? Promise.resolve(v16_pages()) : frappe.xcall('orbit_desk.api.get_workspaces')).then(list => {
 			pages = list || [];
 			pages.forEach(ws => {
@@ -140,14 +140,41 @@
 		if (!nav) return; const r = (frappe.get_route && frappe.get_route()[1]) || '';
 		nav.querySelectorAll('.od-ws').forEach(a => a.classList.toggle('on', !!a.dataset.name && slug(a.dataset.name) === slug(r)));
 	}
+	/* Publish the bar's real height so no rule has to assume 46px: the bar's own content can grow
+	   with zoom, font size or a longer company name, and a hard-coded offset would then leave the
+	   page head sitting under the bar. */
+	function publishMetrics() {
+		const de = document.documentElement, bar = document.getElementById('od-topbar');
+		if (!bar) return;
+		const h = Math.round(bar.getBoundingClientRect().height) || 46;
+		const nav = document.querySelector('header.navbar');
+		const navH = nav ? (Math.round(nav.getBoundingClientRect().height) || 46) : 0;
+		de.style.setProperty('--od-bar-h', h + 'px');
+		de.style.setProperty('--od-chrome-h', (h + navH) + 'px');
+	}
 	function refresh() { if (document.documentElement.classList.contains('od-odoo')) { build(); } }
 	function start() {
 		try { if (localStorage.getItem('od_sidebar') === '1') document.documentElement.classList.add('od-show-sidebar'); } catch (e) {}
 		if (!(frappe.session && frappe.session.user && frappe.session.user !== 'Guest')) return;
+		markLayout();
 		if (document.documentElement.classList.contains('od-odoo')) build();
-		try { frappe.router.on('change', () => { markActive(); closeMenu(); }); } catch (e) {}
+		try { frappe.router.on('change', () => { markActive(); closeMenu(); markLayout(); publishMetrics(); setTimeout(publishMetrics, 500); }); } catch (e) {}
+		publishMetrics(); setTimeout(publishMetrics, 400); setTimeout(publishMetrics, 1500);
+		setTimeout(markLayout, 1200); setTimeout(markLayout, 2500);
+		window.addEventListener('resize', () => { clearTimeout(rt2); rt2 = setTimeout(publishMetrics, 150); });
 	}
-	window.OrbitTopbar = { refresh, build, fit };
+	/* v16 has no classic navbar. Saying so with a class means the layout rules that used to hang
+	   off :has(header.navbar) apply on every browser, and the bar is in flow instead of fixed. */
+	function markLayout() {
+		try {
+			/* Wait until the desk has rendered: a v15 navbar appears with it, so asking earlier
+			   would call every page v16 for a moment. */
+			if (!document.querySelector('.main-section') && !document.querySelector('.page-head')) return;
+			document.documentElement.classList.toggle('od-no-navbar', !document.querySelector('header.navbar'));
+		} catch (e) {}
+	}
+	markLayout();
+	window.OrbitTopbar = { refresh, build, fit, metrics: publishMetrics, layout: markLayout };
 	$(document).on('startup', () => setTimeout(start, 300));
 	$(function () { setTimeout(() => { if (!built) start(); }, 1800); });
 })();
