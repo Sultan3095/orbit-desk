@@ -102,3 +102,32 @@ html[data-orbit-theme] .btn:active { transform: scale(.97); }
 @keyframes od-pop { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
 
 html[data-orbit-theme] body, html[data-orbit-theme] .form-control, html[data-orbit-theme] .btn { font-family: var(--od-font, inherit); }
+
+/* Frappe v16 design tokens (surface-*, ink-*, outline-*). Mapped to our tokens, so
+   v16 widgets, number cards and report cards follow the theme with no DOM selectors. */
+html[data-orbit-theme], html[data-orbit-theme] body {
+  --surface-base: var(--od-bg);
+  --surface-white: var(--od-surface);
+  --surface-cards: var(--od-surface);
+  --surface-modal: var(--od-surface);
+  --surface-menu-bar: var(--od-surface);
+  --surface-sidebar: var(--od-surface);
+  --surface-gray-1: var(--od-surface-2);
+  --surface-gray-2: var(--od-surface-2);
+  --surface-gray-3: var(--od-border);
+  --surface-gray-4: var(--od-border);
+  --ink-white: var(--od-text);
+  --ink-gray-1: var(--od-text);
+  --ink-gray-2: var(--od-text);
+  --ink-gray-3: var(--od-text);
+  --ink-gray-4: var(--od-muted);
+  --ink-gray-5: var(--od-muted);
+  --ink-gray-6: var(--od-text);
+  --ink-gray-7: var(--od-text);
+  --ink-gray-8: var(--od-text);
+  --ink-gray-9: var(--od-text);
+  --outline-gray-1: var(--od-border);
+  --outline-gray-2: var(--od-border);
+  --outline-gray-3: var(--od-border);
+  --outline-gray-4: var(--od-border);
+}
