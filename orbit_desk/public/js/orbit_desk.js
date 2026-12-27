@@ -59,6 +59,17 @@
 		themeCtl.querySelector('button').title = t('Shortcut: Alt+Shift+T');
 		const lang = isAr() ? 'ar' : 'en';
 		const langCtl = control('od-lang', lang === 'ar' ? 'العربية' : 'English', [['en', 'English'], ['ar', 'العربية']], setLang, lang);
+		/* v16: the top bar is the only header, so the controls belong inside it. Never build the fixed
+		   #od-floating pill here - it sat above the bar (z-index 1055) and, when its two pills wrapped,
+		   it grew down over the page head where Save/Submit/Actions live. */
+		const bar = document.getElementById('od-topbar');
+		if (bar) {
+			let slot = bar.querySelector('.od-tb-right');
+			if (!slot) { slot = document.createElement('div'); slot.className = 'od-tb-right'; bar.appendChild(slot); }
+			slot.appendChild(themeCtl); slot.appendChild(langCtl);
+			const floating = document.getElementById('od-floating'); if (floating) floating.remove();
+			return true;
+		}
 		let anchor = document.querySelector('header.navbar .navbar-nav') || document.querySelector('header.navbar .container');
 		if (!anchor && window.__odFallback) {
 			// v16 desk (or any layout without the classic navbar): a small fixed bar, always reachable.
