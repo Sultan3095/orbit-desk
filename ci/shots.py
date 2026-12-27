@@ -76,9 +76,21 @@ with sync_playwright() as p:
 	step("themes", themes)
 
 	def menu():
-		print("NAVBAR", page.evaluate("() => (document.querySelector('header.navbar') || document.body).outerHTML.slice(0, 700)"))
-		print("od-theme present:", page.query_selector("#od-theme") is not None, "html attr:", page.evaluate("document.documentElement.getAttribute('data-orbit-theme')"))
-		page.click("#od-theme > button", timeout=15000); page.wait_for_timeout(600); shot(page, "theme-menu"); page.mouse.click(700, 600)
+		go("/selling"); page.wait_for_selector("#od-topbar .od-tb-mod", state="attached", timeout=60000); page.wait_for_timeout(2500)
+		print("od-theme pill removed:", page.query_selector("#od-theme") is None, "html attr:", page.evaluate("document.documentElement.getAttribute('data-orbit-theme')"))
+		page.click("#od-topbar .od-tb-mod"); page.wait_for_timeout(700)
+		cards = page.eval_on_selector_all("#od-mod-panel .od-mp-card", "e => e.map(x => x.textContent.trim())")
+		langs = page.eval_on_selector_all("#od-mod-panel .od-mp-lang", "e => e.map(x => x.textContent.trim())")
+		themes = page.eval_on_selector_all("#od-mod-panel .od-mp-theme", "e => e.length")
+		print("MODULE PANEL cards", len(cards), cards[:8], "langs", langs, "themes", themes)
+		shot(page, "module-panel")
+		# the panel hangs from the bar and the page head keeps its own row: the panel must not cover it
+		geo = page.evaluate("() => { const b = document.querySelector('#od-topbar').getBoundingClientRect(); const p = document.querySelector('#od-mod-panel').getBoundingClientRect(); const h = document.querySelector('.page-head'); const hr = h ? h.getBoundingClientRect() : null; return {barBottom: b.bottom, panelTop: p.top, headTop: hr ? hr.top : null, barTop: b.top}; }")
+		print("PANEL GEOMETRY", geo, "OK" if abs(geo["panelTop"] - geo["barBottom"]) <= 2 else "FAIL")
+		page.keyboard.press("Escape"); page.wait_for_timeout(400)
+		print("PANEL CLOSED on Escape", page.eval_on_selector("#od-mod-panel", "e => e.hidden"))
+		page.click("#od-topbar .od-tb-mod"); page.wait_for_timeout(500); page.mouse.click(700, 620); page.wait_for_timeout(400)
+		print("PANEL CLOSED on click away", page.eval_on_selector("#od-mod-panel", "e => e.hidden"))
 	step("menu", menu)
 
 	def vis_links(page_):

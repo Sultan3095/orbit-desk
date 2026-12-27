@@ -195,7 +195,7 @@ html.od-odoo .dock { top: var(--od-bar-h, 46px) !important; height: calc(100vh -
    cannot cover anything: Frappe's desk body is a flex row, so wrapping it and putting the bar
    first moves the dock, sidebar and main section to the row below. */
 html.od-odoo:not(:has(header.navbar)) body { flex-wrap: wrap; align-content: flex-start; }
-html.od-odoo:not(:has(header.navbar)) #od-topbar { position: static; order: -1; flex: 0 0 100%; width: 100%; }
+html.od-odoo:not(:has(header.navbar)) #od-topbar { position: relative; order: -1; flex: 0 0 100%; width: 100%; }
 html.od-odoo:not(:has(header.navbar)) .main-section { flex: 1 1 0; min-width: 0; height: calc(100vh - var(--od-chrome-h, 46px)); }
 html.od-odoo:not(:has(header.navbar)) .body-sidebar-container { height: calc(100vh - var(--od-chrome-h, 46px)); }
 html.od-odoo:not(:has(header.navbar)) .dock { top: 0 !important; height: calc(100vh - var(--od-chrome-h, 46px)) !important; }
@@ -205,7 +205,7 @@ html.od-odoo:not(:has(header.navbar)) .dock { top: 0 !important; height: calc(10
    document would scroll, and the sticky page head (title, status, Save, Submit, Cancel, Actions)
    would pin to viewport 0 - exactly where the bar is. That is the bug being fixed here. */
 html.od-odoo.od-no-navbar body { flex-wrap: wrap; align-content: flex-start; padding-top: 0; overflow: hidden; }
-html.od-odoo.od-no-navbar #od-topbar { position: static; order: -1; flex: 0 0 100%; width: 100%; }
+html.od-odoo.od-no-navbar #od-topbar { position: relative; order: -1; flex: 0 0 100%; width: 100%; }
 html.od-odoo.od-no-navbar .main-section { flex: 1 1 0; min-width: 0; overflow: auto; height: calc(100vh - var(--od-chrome-h, 46px)); max-height: calc(100vh - var(--od-chrome-h, 46px)); }
 html.od-odoo.od-no-navbar .body-sidebar-container { height: calc(100vh - var(--od-chrome-h, 46px)); max-height: calc(100vh - var(--od-chrome-h, 46px)); }
 html.od-odoo.od-no-navbar .dock { top: 0 !important; height: calc(100vh - var(--od-chrome-h, 46px)) !important; }
@@ -225,7 +225,7 @@ html.od-odoo:not(:has(header.navbar)) #od-floating { display: none !important; }
 .od-tb-co { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* One row, always: the workspaces scroll sideways instead of wrapping, so the bar's height can
    never grow past --od-bar-h and push the layout offsets out of step. */
-.od-tb-nav { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-inline-end: 230px; }
+.od-tb-nav { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-inline-end: 8px; }
 .od-tb-nav::-webkit-scrollbar { height: 0; }
 .od-ws { padding: 7px 12px; border-radius: 9px; color: var(--od-muted) !important; font-weight: 600; font-size: 13px; white-space: nowrap; text-decoration: none !important; cursor: pointer; transition: background .15s, color .15s; flex: none; }
 .od-ws:hover, .od-ws.hov { background: var(--od-surface-2); color: var(--od-text) !important; }
@@ -240,6 +240,33 @@ html.od-odoo:not(:has(header.navbar)) #od-floating { display: none !important; }
 #od-tb-menu .od-tb-group { padding: 8px 10px 3px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--od-muted); }
 #od-tb-menu .od-tb-empty { padding: 10px; color: var(--od-muted); }
 @media (max-width: 900px) { .od-tb-co { display: none; } .od-tb-nav { margin-inline-end: 0; } }
+
+/* ===== Module panel: the chevron in the bar drops down every module card plus the language and
+   theme switches. It is a child of the bar, so it always hangs from the bar's bottom edge and can
+   never be left floating over the page head; it closes on a pick, a click away, Escape, scroll or a
+   route change. ===== */
+.od-tb-mod { border: 1px solid var(--od-border); background: var(--od-surface-2); color: var(--od-text); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; flex: none; transition: border-color .16s, box-shadow .16s, transform .16s var(--od-ease); }
+.od-tb-mod:hover, .od-tb-mod.on { border-color: var(--od-accent); box-shadow: 0 0 0 3px var(--od-glow); }
+.od-tb-mod.on svg { transform: rotate(180deg); }
+.od-tb-mod svg { transition: transform .18s var(--od-ease); }
+#od-mod-panel { position: absolute; top: 100%; inset-inline-start: 8px; z-index: 1200; width: min(760px, calc(100vw - 16px)); max-height: min(68vh, 560px); overflow-y: auto; padding: 12px 14px 14px;
+  background: var(--od-surface); border: 1px solid var(--od-border); border-top: 0; border-radius: 0 0 var(--od-radius, 12px) var(--od-radius, 12px); box-shadow: 0 18px 40px rgba(0,0,0,.38);
+  opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .14s, transform .16s var(--od-ease); }
+#od-mod-panel[hidden] { display: none; }
+#od-mod-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+.od-mp-head { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--od-muted); margin: 2px 2px 8px; }
+.od-mp-empty { color: var(--od-muted); font-size: 13px; padding: 6px 2px 10px; }
+.od-mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
+.od-mp-card { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 11px; border: 1px solid var(--od-border); background: var(--od-surface-2);
+  color: var(--od-text) !important; text-decoration: none !important; font-size: 12.5px; font-weight: 600; min-width: 0; transition: transform .16s var(--od-ease), border-color .16s, box-shadow .16s; }
+.od-mp-card:hover { transform: translateY(-2px); border-color: var(--od-accent); box-shadow: 0 8px 18px var(--od-glow); }
+.od-mp-card b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-mp-sep { height: 1px; background: var(--od-border); margin: 12px 0 10px; }
+.od-mp-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 6px 0; }
+.od-mp-row > span { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--od-muted); min-width: 68px; }
+.od-mp-pill { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--od-border); background: var(--od-surface-2); color: var(--od-text); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.od-mp-pill:hover { border-color: var(--od-accent); }
+.od-mp-pill[aria-pressed="true"] { border-color: var(--od-accent); background: var(--od-glow); font-weight: 700; }
 
 /* ---------- item 31: quick search palette ---------- */
 #od-palette { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-start; justify-content: center; background: rgba(4, 10, 24, .45); backdrop-filter: blur(3px); padding-top: 12vh; }
