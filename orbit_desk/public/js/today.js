@@ -1,5 +1,7 @@
-/* Item 33: "Today" board on desk open: greeting with the user's name, a live clock,
-   my open tasks, today's events, and pinned counters. Shows once per session; a top button reopens it. */
+/* Item 33: "Today" board: greeting with the user's name, a live clock, my open tasks,
+   today's events, and pinned counters. It opens only from the Today button: it used to open
+   itself one second after the desk loaded, and that full-screen panel (inset 0, z-index 1900,
+   pointer-events auto) sat over the page and swallowed every click on Save, Submit and New. */
 (function () {
 	if (window.OrbitToday) return;
 	const isAr = () => (frappe.boot.orbit_desk && frappe.boot.orbit_desk.lang || frappe.boot.lang) === 'ar';
@@ -10,7 +12,8 @@
 		notasks: ['Nothing open. Enjoy your day!', 'مفيش حاجة مفتوحة. يومك حلو!'],
 		noevents: ['No events today', 'مفيش مواعيد النهاردة'], cards: ['Your numbers', 'أرقامك'],
 		add: ['+ Add a counter', '+ ضيف رقم'], close: ['Close', 'قفل'], todaybtn: ['Today', 'النهاردة'],
-		opencard: ['Open', 'فتح'], newtoday: ['new today', 'جديد النهاردة'], total: ['total', 'الكل']
+		opencard: ['Open', 'فتح'], newtoday: ['new today', 'جديد النهاردة'], total: ['total', 'الكل'],
+		loadfail: ['Could not load your board. Try again.', 'مقدرتش أحمل لوحتك. جرب تاني.']
 	};
 	const t = (k) => (T[k] || [])[isAr() ? 1 : 0] || k;
 	let overlay, clockTimer, data = null;
@@ -25,10 +28,11 @@
 		document.body.appendChild(overlay);
 		overlay.querySelector('.od-td-close').onclick = hide;
 		overlay.addEventListener('click', (e) => { if (e.target === overlay) hide(); });
+		document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) hide(); });
 	}
 	function greet(h) { return h < 12 ? t('morning') : t('evening'); }
 	function tick() {
-		if (!overlay || overlay.style.display === 'none') return;
+		if (!overlay || !overlay.classList.contains('open')) return;
 		const d = new Date();
 		overlay.querySelector('.od-td-clock').textContent = d.toLocaleTimeString(isAr() ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 	}
@@ -68,22 +72,40 @@
 	function load(rerender) {
 		return frappe.xcall('orbit_desk.additions.today_board').then((r) => { data = r; if (rerender) render(); });
 	}
-	function show() { if (!overlay) build(); overlay.style.display = 'flex'; load(true); clearInterval(clockTimer); tick(); clockTimer = setInterval(tick, 1000); }
-	function hide() { if (overlay) overlay.style.display = 'none'; clearInterval(clockTimer); }
+	function show() {
+		if (!overlay) build();
+		overlay.style.display = 'flex'; overlay.classList.add('open');
+		clearInterval(clockTimer); tick(); clockTimer = setInterval(tick, 1000);
+		if (data) render();
+		/* A failed load must never leave an empty panel over the desk - that is what blocked
+		   every click when the board could not fetch its data. */
+		load(true).catch(() => {
+			if (!data) hide();
+			if (frappe.show_alert) frappe.show_alert({ message: t('loadfail'), indicator: 'orange' });
+		});
+	}
+	function hide() { if (overlay) { overlay.style.display = 'none'; overlay.classList.remove('open'); } clearInterval(clockTimer); }
 	function button() {
 		if (document.getElementById('od-today-btn')) return;
 		const bar = document.querySelector('.navbar .navbar-nav, header.navbar .navbar-right, .navbar-nav.ml-auto, header .container .navbar-nav');
-		if (!bar) return;
-		const li = document.createElement('li'); li.id = 'od-today-btn';
-		li.innerHTML = '<button type="button" class="btn btn-sm od-today-open"></button>';
-		li.querySelector('button').textContent = '☀ ' + t('todaybtn');
-		li.querySelector('button').onclick = show;
-		bar.prepend(li);
+		const tb = document.getElementById('od-topbar');
+		if (!bar && !tb) return;
+		const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'od-today-btn';
+		btn.textContent = '☀ ' + t('todaybtn'); btn.onclick = show;
+		if (bar) { btn.className = 'btn btn-sm od-today-open'; const li = document.createElement('li'); li.appendChild(btn); bar.prepend(li); return; }
+		/* v16 has no header.navbar: the theme's own top bar is the only header, so the button
+		   goes in it. Without this the board would have no way to open once it stops opening itself. */
+		btn.className = 'od-tb-today';
+		let slot = tb.querySelector('.od-tb-right');
+		if (!slot) { slot = document.createElement('div'); slot.className = 'od-tb-right'; tb.appendChild(slot); }
+		slot.prepend(btn);
 	}
+	let started = false;
 	function start() {
 		if (!frappe.session || !frappe.session.user || frappe.session.user === 'Guest') return;
-		button(); setTimeout(button, 1200);
-		try { if (!sessionStorage.getItem('od_today_shown')) { sessionStorage.setItem('od_today_shown', '1'); setTimeout(show, 900); } } catch (e) { setTimeout(show, 900); }
+		button(); setTimeout(button, 1200); setTimeout(button, 2600);
+		if (started) return; started = true;
+		try { frappe.router.on('change', () => setTimeout(button, 400)); } catch (e) {}
 	}
 	$(document).on('startup', () => setTimeout(start, 600));
 	$(function () { setTimeout(start, 2500); });
