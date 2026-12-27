@@ -313,6 +313,14 @@ html.od-odoo header.navbar, html.od-odoo .navbar.sticky-top { top: 46px; }
 html.od-odoo { --navbar-height: 46px; }
 html.od-odoo:has(header.navbar) { --navbar-height: 94px; }
 html.od-odoo .dock { top: 46px !important; height: calc(100vh - 46px) !important; }
+/* v16 only: Frappe's desk bundle forces `body { padding: 0 !important }`, so the 46px the bar
+   needs never reached the layout. The desk stayed at y=0 and the form's sticky page header
+   (title, status pill, Save/Submit, Cancel, Actions) rendered underneath the bar, so every
+   action button looked missing. Offset the layout itself instead of the body. */
+html.od-odoo:not(:has(header.navbar)) .main-section,
+html.od-odoo:not(:has(header.navbar)) .body-sidebar-container {
+  position: relative; top: 46px; height: calc(100vh - 46px);
+}
 html.od-odoo:not(.od-show-sidebar) .layout-side-section, html.od-odoo:not(.od-show-sidebar) .desk-sidebar { display: none !important; }
 html.od-odoo:not(.od-show-sidebar) .layout-main-section-wrapper { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
 html.od-odoo:not(.od-show-sidebar) .body-sidebar-container, html.od-odoo:not(.od-show-sidebar) .body-sidebar { display: none !important; }
