@@ -242,7 +242,10 @@ html.od-odoo:not(:has(header.navbar)) #od-floating { display: none !important; }
 .od-pal-hint { padding: 8px 14px; font-size: 11px; color: var(--od-muted); border-top: 1px solid var(--od-border); }
 
 /* ---------- item 33: today board ---------- */
-#od-today { position: fixed; inset: 0; z-index: 1900; display: flex; align-items: center; justify-content: center; background: rgba(4, 10, 24, .5); backdrop-filter: blur(4px); }
+/* Hidden unless .open is set: the board opens only from the Today button, so a desk load never
+   has a full-screen panel over the page. */
+#od-today { position: fixed; inset: 0; z-index: 1900; display: none; align-items: center; justify-content: center; background: rgba(4, 10, 24, .5); backdrop-filter: blur(4px); }
+#od-today.open { display: flex; }
 .od-td-panel { width: min(860px, 94vw); max-height: 88vh; overflow-y: auto; background: var(--od-solid); border: 1px solid var(--od-border); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .5); padding: 22px 26px; color: var(--od-text); }
 .od-td-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .od-td-hello { font-size: 24px; font-weight: 700; }
@@ -268,6 +271,8 @@ html.od-odoo:not(:has(header.navbar)) #od-floating { display: none !important; }
 .od-td-cardnum { font-size: 26px; font-weight: 700; margin: 4px 0; }
 .od-td-cardsub { font-size: 11px; color: var(--od-muted); }
 .od-today-open { border: 1px solid var(--od-border); background: var(--od-surface-2); color: var(--od-text); border-radius: 8px; margin: 6px; }
+.od-tb-today { border: 1px solid var(--od-border); background: var(--od-surface-2); color: var(--od-text); border-radius: 999px; height: 30px; padding: 0 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; flex: none; }
+.od-tb-today:hover { background: var(--od-solid); color: var(--od-text); }
 
 /* ---------- item 34: chatter ---------- */
 .od-chatter { margin: 14px 0; border: 1px solid var(--od-border); border-radius: 12px; background: var(--od-solid); overflow: hidden; }
