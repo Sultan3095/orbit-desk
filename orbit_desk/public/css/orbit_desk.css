@@ -313,14 +313,16 @@ html.od-odoo header.navbar, html.od-odoo .navbar.sticky-top { top: 46px; }
 html.od-odoo { --navbar-height: 46px; }
 html.od-odoo:has(header.navbar) { --navbar-height: 94px; }
 html.od-odoo .dock { top: 46px !important; height: calc(100vh - 46px) !important; }
-/* v16 only: Frappe's desk bundle forces `body { padding: 0 !important }`, so the 46px the bar
-   needs never reached the layout. The desk stayed at y=0 and the form's sticky page header
-   (title, status pill, Save/Submit, Cancel, Actions) rendered underneath the bar, so every
-   action button looked missing. Offset the layout itself instead of the body. */
-html.od-odoo:not(:has(header.navbar)) .main-section,
-html.od-odoo:not(:has(header.navbar)) .body-sidebar-container {
-  position: relative; top: 46px; height: calc(100vh - 46px);
-}
+/* v16 only: the bar is a normal first row of the desk instead of a fixed overlay. Fixed plus an
+   offset still left the page head (title, status, Save/Submit/Cancel/Actions) sitting under the
+   bar on some pages, and a fixed bar can cover it again at any zoom or window size. In flow it
+   cannot cover anything: Frappe's desk body is a flex row, so wrapping it and putting the bar
+   first moves the dock, sidebar and main section to the row below. */
+html.od-odoo:not(:has(header.navbar)) body { flex-wrap: wrap; align-content: flex-start; }
+html.od-odoo:not(:has(header.navbar)) #od-topbar { position: static; order: -1; flex: 0 0 100%; width: 100%; }
+html.od-odoo:not(:has(header.navbar)) .main-section { flex: 1 1 0; min-width: 0; height: calc(100vh - 46px); }
+html.od-odoo:not(:has(header.navbar)) .body-sidebar-container { height: calc(100vh - 46px); }
+html.od-odoo:not(:has(header.navbar)) .dock { top: 0 !important; height: calc(100vh - 46px) !important; }
 html.od-odoo:not(.od-show-sidebar) .layout-side-section, html.od-odoo:not(.od-show-sidebar) .desk-sidebar { display: none !important; }
 html.od-odoo:not(.od-show-sidebar) .layout-main-section-wrapper { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
 html.od-odoo:not(.od-show-sidebar) .body-sidebar-container, html.od-odoo:not(.od-show-sidebar) .body-sidebar { display: none !important; }
@@ -476,3 +478,4 @@ html.od-odoo #od-floating { top: 5px; z-index: 1055; }
 .od-sc-mode { display: flex; gap: 8px; margin-bottom: 12px; }
 .od-sc-mode button { flex: 1; padding: 8px 0; border-radius: 8px; border: 1px solid var(--od-border); background: var(--od-surface-2); color: var(--od-muted); font-size: 13px; font-weight: 600; cursor: pointer; }
 .od-sc-mode button.active { background: var(--od-accent); border-color: var(--od-accent); color: var(--od-on-accent); }
+
