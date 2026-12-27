@@ -203,6 +203,11 @@ html.od-odoo:not(.od-show-sidebar) .layout-side-section, html.od-odoo:not(.od-sh
 html.od-odoo:not(.od-show-sidebar) .layout-main-section-wrapper { width: 100% !important; max-width: 100% !important; flex: 0 0 100% !important; }
 html.od-odoo:not(.od-show-sidebar) .body-sidebar-container, html.od-odoo:not(.od-show-sidebar) .body-sidebar { display: none !important; }
 html.od-odoo #od-floating { top: 5px; z-index: 1055; }
+/* The Theme/Language controls live inside the bar now, so the fixed pill is gone for good;
+   hidden here as well so a cached orbit_desk.js cannot bring it back over the page head. */
+.od-tb-right { display: flex; align-items: center; gap: 6px; margin-inline-start: 8px; flex: none; }
+html.od-odoo .od-tb-nav { margin-inline-end: 8px; }
+html.od-odoo:not(:has(header.navbar)) #od-floating { display: none !important; }
 .od-tb-side { border: 0; background: none; color: var(--od-muted); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; }
 .od-tb-side:hover { background: var(--od-surface-2); color: var(--od-text); }
 .od-tb-brand { display: flex; align-items: center; gap: 8px; text-decoration: none !important; color: var(--od-text) !important; font-weight: 800; margin-inline: 4px 10px; flex: none; }
