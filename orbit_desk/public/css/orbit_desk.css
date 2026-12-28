@@ -182,8 +182,12 @@ html.od-no-anim *, html.od-no-anim *::before, html.od-no-anim *::after { animati
 
 /* ===== Odoo-style top bar ===== */
 #od-topbar { display: none; }
+/* The bar carries literal fallbacks for every colour it needs, so it is a readable bar even in
+   the one case the tokens cannot cover: orbit_desk.css arriving without orbit_tokens.css. Without
+   them an undefined variable leaves the bar transparent with default link colours, which reads as
+   run-together plain text. */
 html.od-odoo #od-topbar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; position: fixed; top: 0; inset-inline: 0; height: var(--od-bar-h, 46px); z-index: 1050; padding: 0 10px;
-  background: var(--od-surface); border-bottom: 1px solid var(--od-border); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  background: var(--od-surface, #12284C); border-bottom: 1px solid var(--od-border, #24406e); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
 html.od-odoo body { padding-top: var(--od-bar-h, 46px); }
 html.od-odoo header.navbar, html.od-odoo .navbar.sticky-top { top: var(--od-bar-h, 46px); }
 html.od-odoo { --navbar-height: var(--od-bar-h, 46px); }
@@ -222,25 +226,25 @@ html.od-odoo #od-floating { top: 5px; z-index: 1055; }
    hidden here as well so a cached orbit_desk.js cannot bring it back over the page head. */
 .od-tb-right { display: flex; align-items: center; gap: 6px; margin-inline-start: 8px; flex: none; }
 /* The language switch lives on the bar, not only in the panel: one click from any page. */
-.od-tb-lang { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--od-border); background: var(--od-surface-2); border-radius: 999px; flex: none; }
-.od-tb-lgb { border: 0; background: none; color: var(--od-muted); border-radius: 999px; height: 26px; padding: 0 10px; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
-.od-tb-lgb:hover { color: var(--od-text); }
-.od-tb-lgb[aria-pressed="true"] { background: var(--od-accent); color: var(--od-on-accent, #fff); }
+.od-tb-lang { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--od-border, #24406e); background: var(--od-surface-2, #163059); border-radius: 999px; flex: none; }
+.od-tb-lgb { border: 0; background: none; color: var(--od-muted, #9fb3d1); border-radius: 999px; height: 26px; padding: 0 10px; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
+.od-tb-lgb:hover { color: var(--od-text, #eef3fb); }
+.od-tb-lgb[aria-pressed="true"] { background: var(--od-accent, #1BA39C); color: var(--od-on-accent, #fff); }
 html.od-odoo .od-tb-nav { margin-inline-end: 8px; }
 html.od-odoo:not(:has(header.navbar)) #od-floating { display: none !important; }
 .od-tb-side { border: 0; background: none; color: var(--od-muted); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; }
 .od-tb-side:hover { background: var(--od-surface-2); color: var(--od-text); }
-.od-tb-brand { display: flex; align-items: center; gap: 8px; text-decoration: none !important; color: var(--od-text) !important; font-weight: 800; margin-inline: 4px 10px; flex: none; }
+.od-tb-brand { display: flex; align-items: center; gap: 8px; text-decoration: none !important; color: var(--od-text, #eef3fb) !important; font-weight: 800; margin-inline: 4px 10px; flex: none; }
 .od-tb-logo { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--od-on-accent, #fff); background: linear-gradient(135deg, var(--od-accent), var(--od-accent-2)); font-weight: 800; }
 .od-tb-co { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* One row, always: the workspaces scroll sideways instead of wrapping, so the bar's height can
    never grow past --od-bar-h and push the layout offsets out of step. */
 .od-tb-nav { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-inline-end: 8px; }
 .od-tb-nav::-webkit-scrollbar { height: 0; }
-.od-ws { padding: 7px 12px; border-radius: 9px; color: var(--od-muted) !important; font-weight: 600; font-size: 13px; white-space: nowrap; text-decoration: none !important; cursor: pointer; transition: background .15s, color .15s; flex: none; }
-.od-ws:hover, .od-ws.hov { background: var(--od-surface-2); color: var(--od-text) !important; }
-.od-ws.on { color: var(--od-text) !important; box-shadow: inset 0 -2px 0 var(--od-accent); }
-#od-tb-menu { position: fixed; z-index: 1060; background: var(--od-surface); border: 1px solid var(--od-border); border-radius: var(--od-radius, 12px); padding: 6px; max-height: min(70vh, 520px); overflow: auto;
+.od-ws { padding: 7px 12px; border-radius: 9px; color: var(--od-muted, #9fb3d1) !important; font-weight: 600; font-size: 13px; white-space: nowrap; text-decoration: none !important; cursor: pointer; transition: background .15s, color .15s; flex: none; }
+.od-ws:hover, .od-ws.hov { background: var(--od-surface-2, #163059); color: var(--od-text, #eef3fb) !important; }
+.od-ws.on { color: var(--od-text, #eef3fb) !important; box-shadow: inset 0 -2px 0 var(--od-accent, #1BA39C); }
+#od-tb-menu { position: fixed; z-index: 1060; background: var(--od-surface, #12284C); border: 1px solid var(--od-border, #24406e); border-radius: var(--od-radius, 12px); padding: 6px; max-height: min(70vh, 520px); overflow: auto;
   box-shadow: 0 18px 40px rgba(0,0,0,.4); opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .14s, transform .16s var(--od-ease); }
 #od-tb-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
 #od-tb-menu.open { opacity: 1; transform: none; pointer-events: auto; }
@@ -255,7 +259,7 @@ html.od-odoo:not(:has(header.navbar)) #od-floating { display: none !important; }
    theme switches. It is a child of the bar, so it always hangs from the bar's bottom edge and can
    never be left floating over the page head; it closes on a pick, a click away, Escape, scroll or a
    route change. ===== */
-.od-tb-mod { border: 1px solid var(--od-border); background: var(--od-surface-2); color: var(--od-text); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; flex: none; transition: border-color .16s, box-shadow .16s, transform .16s var(--od-ease); }
+.od-tb-mod { border: 1px solid var(--od-border, #24406e); background: var(--od-surface-2, #163059); color: var(--od-text, #eef3fb); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; flex: none; transition: border-color .16s, box-shadow .16s, transform .16s var(--od-ease); }
 .od-tb-mod:hover, .od-tb-mod.on { border-color: var(--od-accent); box-shadow: 0 0 0 3px var(--od-glow); }
 .od-tb-mod.on svg { transform: rotate(180deg); }
 .od-tb-mod svg { transition: transform .18s var(--od-ease); }
