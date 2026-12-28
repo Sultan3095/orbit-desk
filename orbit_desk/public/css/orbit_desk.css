@@ -182,21 +182,30 @@ html.od-no-anim *, html.od-no-anim *::before, html.od-no-anim *::after { animati
 
 /* ===== Odoo-style top bar ===== */
 #od-topbar { display: none; }
+/* The bar carries literal fallbacks for every colour it needs, so it is a readable bar even in
+   the one case the tokens cannot cover: orbit_desk.css arriving without orbit_tokens.css. Without
+   them an undefined variable leaves the bar transparent with default link colours, which reads as
+   run-together plain text. */
 html.od-odoo #od-topbar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; position: fixed; top: 0; inset-inline: 0; height: var(--od-bar-h, 46px); z-index: 1050; padding: 0 10px;
-  background: var(--od-surface); border-bottom: 1px solid var(--od-border); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  background: var(--od-surface, #12284C); border-bottom: 1px solid var(--od-border, #24406e); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
 html.od-odoo body { padding-top: var(--od-bar-h, 46px); }
 html.od-odoo header.navbar, html.od-odoo .navbar.sticky-top { top: var(--od-bar-h, 46px); }
 html.od-odoo { --navbar-height: var(--od-bar-h, 46px); }
 html.od-odoo:has(header.navbar) { --navbar-height: calc(var(--od-bar-h, 46px) + 46px); }
 html.od-odoo .dock { top: var(--od-bar-h, 46px) !important; height: calc(100vh - var(--od-chrome-h, 46px)) !important; }
-/* v16 only: the bar is a normal first row of the desk instead of a fixed overlay. Fixed plus an
+/* The bar takes a whole flex line (flex-basis 100%), so the page must never fit on that same
+   line: a page whose own basis is 0 measures as 0px wide, "fits" beside the bar, and then has no
+   room left to grow. That is what collapsed the v16 Desktop page (/desk) to a 0px column at the
+   right edge - a bare background with no cards. A 1px basis keeps every page on the line under
+   the bar, where it grows to the full width as before.
+   v16 only: the bar is a normal first row of the desk instead of a fixed overlay. Fixed plus an
    offset still left the page head (title, status, Save/Submit/Cancel/Actions) sitting under the
    bar on some pages, and a fixed bar can cover it again at any zoom or window size. In flow it
    cannot cover anything: Frappe's desk body is a flex row, so wrapping it and putting the bar
    first moves the dock, sidebar and main section to the row below. */
 html.od-odoo:not(:has(header.navbar)) body { flex-wrap: wrap; align-content: flex-start; }
 html.od-odoo:not(:has(header.navbar)) #od-topbar { position: relative; order: -1; flex: 0 0 100%; width: 100%; }
-html.od-odoo:not(:has(header.navbar)) .main-section { flex: 1 1 0; min-width: 0; height: calc(100vh - var(--od-chrome-h, 46px)); }
+html.od-odoo:not(:has(header.navbar)) .main-section { flex: 1 1 1px; min-width: 0; height: calc(100vh - var(--od-chrome-h, 46px)); }
 html.od-odoo:not(:has(header.navbar)) .body-sidebar-container { height: calc(100vh - var(--od-chrome-h, 46px)); }
 html.od-odoo:not(:has(header.navbar)) .dock { top: 0 !important; height: calc(100vh - var(--od-chrome-h, 46px)) !important; }
 /* The same layout, driven by a class instead of :has(). topbar.js puts .od-no-navbar on <html>
@@ -206,7 +215,7 @@ html.od-odoo:not(:has(header.navbar)) .dock { top: 0 !important; height: calc(10
    would pin to viewport 0 - exactly where the bar is. That is the bug being fixed here. */
 html.od-odoo.od-no-navbar body { flex-wrap: wrap; align-content: flex-start; padding-top: 0; overflow: hidden; }
 html.od-odoo.od-no-navbar #od-topbar { position: relative; order: -1; flex: 0 0 100%; width: 100%; }
-html.od-odoo.od-no-navbar .main-section { flex: 1 1 0; min-width: 0; overflow: auto; height: calc(100vh - var(--od-chrome-h, 46px)); max-height: calc(100vh - var(--od-chrome-h, 46px)); }
+html.od-odoo.od-no-navbar .main-section { flex: 1 1 1px; min-width: 0; overflow: auto; height: calc(100vh - var(--od-chrome-h, 46px)); max-height: calc(100vh - var(--od-chrome-h, 46px)); }
 html.od-odoo.od-no-navbar .body-sidebar-container { height: calc(100vh - var(--od-chrome-h, 46px)); max-height: calc(100vh - var(--od-chrome-h, 46px)); }
 html.od-odoo.od-no-navbar .dock { top: 0 !important; height: calc(100vh - var(--od-chrome-h, 46px)) !important; }
 html.od-odoo:not(.od-show-sidebar) .layout-side-section, html.od-odoo:not(.od-show-sidebar) .desk-sidebar { display: none !important; }
@@ -216,21 +225,26 @@ html.od-odoo #od-floating { top: 5px; z-index: 1055; }
 /* The Theme/Language controls live inside the bar now, so the fixed pill is gone for good;
    hidden here as well so a cached orbit_desk.js cannot bring it back over the page head. */
 .od-tb-right { display: flex; align-items: center; gap: 6px; margin-inline-start: 8px; flex: none; }
+/* The language switch lives on the bar, not only in the panel: one click from any page. */
+.od-tb-lang { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--od-border, #24406e); background: var(--od-surface-2, #163059); border-radius: 999px; flex: none; }
+.od-tb-lgb { border: 0; background: none; color: var(--od-muted, #9fb3d1); border-radius: 999px; height: 26px; padding: 0 10px; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
+.od-tb-lgb:hover { color: var(--od-text, #eef3fb); }
+.od-tb-lgb[aria-pressed="true"] { background: var(--od-accent, #1BA39C); color: var(--od-on-accent, #fff); }
 html.od-odoo .od-tb-nav { margin-inline-end: 8px; }
 html.od-odoo:not(:has(header.navbar)) #od-floating { display: none !important; }
 .od-tb-side { border: 0; background: none; color: var(--od-muted); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; }
 .od-tb-side:hover { background: var(--od-surface-2); color: var(--od-text); }
-.od-tb-brand { display: flex; align-items: center; gap: 8px; text-decoration: none !important; color: var(--od-text) !important; font-weight: 800; margin-inline: 4px 10px; flex: none; }
+.od-tb-brand { display: flex; align-items: center; gap: 8px; text-decoration: none !important; color: var(--od-text, #eef3fb) !important; font-weight: 800; margin-inline: 4px 10px; flex: none; }
 .od-tb-logo { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--od-on-accent, #fff); background: linear-gradient(135deg, var(--od-accent), var(--od-accent-2)); font-weight: 800; }
 .od-tb-co { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* One row, always: the workspaces scroll sideways instead of wrapping, so the bar's height can
    never grow past --od-bar-h and push the layout offsets out of step. */
 .od-tb-nav { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; flex-wrap: nowrap; white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-inline-end: 8px; }
 .od-tb-nav::-webkit-scrollbar { height: 0; }
-.od-ws { padding: 7px 12px; border-radius: 9px; color: var(--od-muted) !important; font-weight: 600; font-size: 13px; white-space: nowrap; text-decoration: none !important; cursor: pointer; transition: background .15s, color .15s; flex: none; }
-.od-ws:hover, .od-ws.hov { background: var(--od-surface-2); color: var(--od-text) !important; }
-.od-ws.on { color: var(--od-text) !important; box-shadow: inset 0 -2px 0 var(--od-accent); }
-#od-tb-menu { position: fixed; z-index: 1060; background: var(--od-surface); border: 1px solid var(--od-border); border-radius: var(--od-radius, 12px); padding: 6px; max-height: min(70vh, 520px); overflow: auto;
+.od-ws { padding: 7px 12px; border-radius: 9px; color: var(--od-muted, #9fb3d1) !important; font-weight: 600; font-size: 13px; white-space: nowrap; text-decoration: none !important; cursor: pointer; transition: background .15s, color .15s; flex: none; }
+.od-ws:hover, .od-ws.hov { background: var(--od-surface-2, #163059); color: var(--od-text, #eef3fb) !important; }
+.od-ws.on { color: var(--od-text, #eef3fb) !important; box-shadow: inset 0 -2px 0 var(--od-accent, #1BA39C); }
+#od-tb-menu { position: fixed; z-index: 1060; background: var(--od-surface, #12284C); border: 1px solid var(--od-border, #24406e); border-radius: var(--od-radius, 12px); padding: 6px; max-height: min(70vh, 520px); overflow: auto;
   box-shadow: 0 18px 40px rgba(0,0,0,.4); opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .14s, transform .16s var(--od-ease); }
 #od-tb-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
 #od-tb-menu.open { opacity: 1; transform: none; pointer-events: auto; }
@@ -245,22 +259,24 @@ html.od-odoo:not(:has(header.navbar)) #od-floating { display: none !important; }
    theme switches. It is a child of the bar, so it always hangs from the bar's bottom edge and can
    never be left floating over the page head; it closes on a pick, a click away, Escape, scroll or a
    route change. ===== */
-.od-tb-mod { border: 1px solid var(--od-border); background: var(--od-surface-2); color: var(--od-text); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; flex: none; transition: border-color .16s, box-shadow .16s, transform .16s var(--od-ease); }
+.od-tb-mod { border: 1px solid var(--od-border, #24406e); background: var(--od-surface-2, #163059); color: var(--od-text, #eef3fb); width: 32px; height: 32px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; flex: none; transition: border-color .16s, box-shadow .16s, transform .16s var(--od-ease); }
 .od-tb-mod:hover, .od-tb-mod.on { border-color: var(--od-accent); box-shadow: 0 0 0 3px var(--od-glow); }
 .od-tb-mod.on svg { transform: rotate(180deg); }
 .od-tb-mod svg { transition: transform .18s var(--od-ease); }
-#od-mod-panel { position: absolute; top: 100%; inset-inline-start: 8px; z-index: 1200; width: min(760px, calc(100vw - 16px)); max-height: min(68vh, 560px); overflow-y: auto; padding: 12px 14px 14px;
+#od-mod-panel { position: absolute; top: 100%; inset-inline-start: 8px; z-index: 1200; width: min(920px, calc(100vw - 16px)); max-height: min(68vh, 560px); overflow-y: auto; padding: 12px 14px 14px;
   background: var(--od-surface); border: 1px solid var(--od-border); border-top: 0; border-radius: 0 0 var(--od-radius, 12px) var(--od-radius, 12px); box-shadow: 0 18px 40px rgba(0,0,0,.38);
   opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .14s, transform .16s var(--od-ease); }
 #od-mod-panel[hidden] { display: none; }
 #od-mod-panel.open { opacity: 1; transform: none; pointer-events: auto; }
 .od-mp-head { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--od-muted); margin: 2px 2px 8px; }
 .od-mp-empty { color: var(--od-muted); font-size: 13px; padding: 6px 2px 10px; }
-.od-mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
+.od-mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 8px; }
 .od-mp-card { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 11px; border: 1px solid var(--od-border); background: var(--od-surface-2);
   color: var(--od-text) !important; text-decoration: none !important; font-size: 12.5px; font-weight: 600; min-width: 0; transition: transform .16s var(--od-ease), border-color .16s, box-shadow .16s; }
 .od-mp-card:hover { transform: translateY(-2px); border-color: var(--od-accent); box-shadow: 0 8px 18px var(--od-glow); }
-.od-mp-card b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Two lines instead of one cut word: "Shift & Attendance" is a module name, not a sentence to
+   abbreviate. The two-line clamp keeps every card the same height. */
+.od-mp-card b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 .od-mp-sep { height: 1px; background: var(--od-border); margin: 12px 0 10px; }
 .od-mp-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 6px 0; }
 .od-mp-row > span { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--od-muted); min-width: 68px; }

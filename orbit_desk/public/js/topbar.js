@@ -100,18 +100,30 @@
 		tab.addEventListener('click', (e) => { e.preventDefault(); open_workspace(ws.name); });
 	}
 
+	/* Keep the row on whole tabs. The old version measured the bar once, assumed "More" was 84px,
+	   and never ran again, so anything that took width afterwards (the Today button arrives a beat
+	   later, a longer company name, a zoom change) pushed the last tab past the edge and clipped it
+	   mid-word: "Integrations" showed as "Le". Now every tab that does not fit is hidden and listed
+	   under "More", measured from the real widths, and a ResizeObserver re-runs it whenever the row
+	   itself changes width. */
 	function fit() {
 		if (!nav) return;
 		const tabs = [...nav.querySelectorAll('.od-ws:not(.od-more)')]; tabs.forEach(t => t.style.display = '');
-		more.style.display = 'none'; const overflow = [];
+		more.style.display = 'none';
 		const limit = nav.clientWidth;
-		let used = 0; const mw = 84;
-		tabs.forEach((t, i) => { used += t.offsetWidth + 2; });
-		if (used > limit) {
-			used = mw; tabs.forEach(t => { used += t.offsetWidth + 2; if (used > limit) { t.style.display = 'none'; overflow.push(t); } });
-			more.style.display = '';
-			more._hidden = overflow.map(t => pages.find(p => p.name === t.dataset.name)).filter(Boolean);
-		} else more._hidden = [];
+		let used = tabs.reduce((s, t) => s + t.offsetWidth + 2, 0);
+		if (used <= limit) { more._hidden = []; return; }
+		more.style.display = '';
+		used = more.offsetWidth + 2;
+		let keep = 0;
+		for (; keep < tabs.length; keep++) {
+			const w = tabs[keep].offsetWidth + 2;
+			if (used + w > limit) break;
+			used += w;
+		}
+		const overflow = tabs.slice(keep);
+		overflow.forEach(t => { t.style.display = 'none'; });
+		more._hidden = overflow.map(t => pages.find(p => p.name === t.dataset.name)).filter(Boolean);
 	}
 	function openMore() {
 		const menu = menuEl(); current = '__more';
@@ -127,11 +139,21 @@
 		bar = document.createElement('div'); bar.id = 'od-topbar'; bar.setAttribute('role', 'navigation');
 		bar.innerHTML = '<button type="button" class="od-tb-side" title="Sidebar" aria-label="Sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>' +
 			'<a class="od-tb-brand" href="/' + ((window.location.pathname.indexOf('/desk') === 0) ? 'desk' : 'app') + '"><span class="od-tb-logo">E</span><span class="od-tb-co"></span></a><nav class="od-tb-nav"></nav>' +
-			'<div class="od-tb-right"><button type="button" class="od-tb-mod" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(words().label) + '" title="' + esc(words().label) + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
+			'<div class="od-tb-right"><div class="od-tb-lang" role="group" aria-label="' + esc(words().lang) + '" title="' + esc(words().lang) + '">' +
+			'<button type="button" class="od-tb-lgb" data-lang="en" aria-pressed="false">EN</button>' +
+			'<button type="button" class="od-tb-lgb" data-lang="ar" aria-pressed="false">\u0639\u0631\u0628\u064a</button></div>' +
+			'<button type="button" class="od-tb-mod" aria-haspopup="true" aria-expanded="false" aria-label="' + esc(words().label) + '" title="' + esc(words().label) + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
 			'<div id="od-mod-panel" role="dialog" aria-label="' + esc(words().label) + '" hidden></div>';
 		document.body.appendChild(bar); nav = bar.querySelector('.od-tb-nav'); publishMetrics();
 		modBtn = bar.querySelector('.od-tb-mod'); panel = bar.querySelector('#od-mod-panel');
 		modBtn.onclick = (e) => { e.stopPropagation(); togglePanel(); };
+		/* The language switch sits on the bar itself, so switching is one click and never a trip
+		   into the panel. The panel keeps its own pills; both call the same setLang. */
+		const langNow = () => (isAr() ? 'ar' : 'en');
+		bar.querySelectorAll('.od-tb-lgb').forEach(b => {
+			b.setAttribute('aria-pressed', String(b.dataset.lang === langNow()));
+			b.onclick = () => { if (b.dataset.lang === langNow()) return; if (window.OrbitDesk && window.OrbitDesk.setLang) window.OrbitDesk.setLang(b.dataset.lang); };
+		});
 		bar.querySelector('.od-tb-co').textContent = (frappe.boot && (frappe.boot.sysdefaults && frappe.boot.sysdefaults.company)) || (frappe.defaults && frappe.defaults.get_default && frappe.defaults.get_default('company')) || 'ERPNext';
 		bar.querySelector('.od-tb-side').onclick = () => { const on = document.documentElement.classList.toggle('od-show-sidebar'); try { localStorage.setItem('od_sidebar', on ? '1' : '0'); } catch (e) {} };
 		more = document.createElement('a'); more.className = 'od-ws od-more'; more.tabIndex = 0; more.innerHTML = (isAr() ? 'المزيد' : 'More') + ' \u25be'; more.style.display = 'none';
@@ -143,6 +165,9 @@
 				const a = document.createElement('a'); a.className = 'od-ws'; a.tabIndex = 0; a.dataset.name = ws.name; a.textContent = ws.title; a.href = '#'; hookTab(a, ws); nav.appendChild(a);
 			});
 			nav.appendChild(more); markActive(); setTimeout(fit, 50); setTimeout(fit, 600);
+			/* The bar's own width changes after this point: the Today button is added by today.js a
+			   beat later, and zoom or a longer company name moves everything too. */
+			try { if (window.ResizeObserver) { const ro = new ResizeObserver(() => fit()); ro.observe(nav); ro.observe(bar); } } catch (e) {}
 		}).catch(() => {});
 	}
 	/* ---------- module panel: the chevron in the bar drops down every module card plus the
@@ -194,12 +219,42 @@
 		de.style.setProperty('--od-chrome-h', (h + navH) + 'px');
 	}
 	function refresh() { if (document.documentElement.classList.contains('od-odoo')) { build(); } }
+	/* ---------- landing ---------- */
+	/* On v16 a bare /desk (and the brand link, which points there) opens Frappe's own Desktop page,
+	   a screen of app icons. This desk is the workspace page, so an empty route goes to the user's
+	   home workspace instead: the page with the shortcuts and cards. /desk/desktop still opens the
+	   apps screen for anyone who wants it. */
+	function homeWorkspace() {
+		const aw = (frappe.boot && frappe.boot.allowed_workspaces) || [];
+		const def = (frappe.boot && frappe.boot.user && frappe.boot.user.default_workspace) || null;
+		const name = (def && (def.name || def)) || '';
+		const mine = name && aw.find(w => w.name === name);
+		if (mine) return mine;
+		return aw.find(w => /^home$/i.test(w.title || '') || /^home$/i.test(w.name || '')) || null;
+	}
+	function landHome() {
+		try {
+			if (!v16()) return false;
+			/* The empty route arrives as [""], not [], so ask whether any segment names something. */
+			const route = (frappe.get_route && frappe.get_route()) || [];
+			if (route.some(seg => seg)) return false;
+			const ws = homeWorkspace();
+			if (!ws) return false;
+			/* The address has to be the one the desk itself writes, /desk/<shell>/<workspace>:
+			   set_route would leave /desk/Workspaces/Home in the bar, which a reload cannot read. */
+			const r = frappe.router;
+			if (r && r.push_state && r.shell_slug && r.slug && ws.module) r.push_state('/desk/' + r.shell_slug(ws.module) + '/' + r.slug(ws.name));
+			else frappe.set_route('Workspaces', ws.name);
+			return true;
+		} catch (e) { return false; }
+	}
 	function start() {
 		try { if (localStorage.getItem('od_sidebar') === '1') document.documentElement.classList.add('od-show-sidebar'); } catch (e) {}
 		if (!(frappe.session && frappe.session.user && frappe.session.user !== 'Guest')) return;
 		markLayout();
+		landHome();
 		if (document.documentElement.classList.contains('od-odoo')) build();
-		try { frappe.router.on('change', () => { markActive(); closeMenu(); closePanel(); markLayout(); publishMetrics(); setTimeout(publishMetrics, 500); }); } catch (e) {}
+		try { frappe.router.on('change', () => { if (landHome()) return; markActive(); closeMenu(); closePanel(); markLayout(); publishMetrics(); setTimeout(publishMetrics, 500); fit(); }); } catch (e) {}
 		/* The panel is a dropdown, not a layer: any of these closes it, so it can never sit on
 		   top of the page head or its Save / Submit / Actions buttons. */
 		document.addEventListener('click', (e) => { if (panel && !panel.hidden && !panel.contains(e.target) && !(modBtn && modBtn.contains(e.target))) closePanel(); });
