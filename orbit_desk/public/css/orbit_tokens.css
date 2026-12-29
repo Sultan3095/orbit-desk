@@ -130,4 +130,18 @@ html[data-orbit-theme], html[data-orbit-theme] body {
   --outline-gray-2: var(--od-border);
   --outline-gray-3: var(--od-border);
   --outline-gray-4: var(--od-border);
+  /* Espresso, the v16 popup layer: menus, popovers, combobox panels and bottom sheets paint their
+     own background with these, and Frappe only swaps them to their dark values under its own
+     data-theme="dark" - a switch this theme never flips, since it carries its own themes. Left
+     unmapped they keep their light values, so the sidebar user menu opened as a plain white box
+     with our light ink on it, i.e. nothing readable. Mapping them puts every v16 popup on the same
+     surface, border and danger colours as the rest of the theme. */
+  --surface-elevation-1: var(--od-surface);
+  --surface-elevation-2: var(--od-surface);
+  --surface-elevation-3: var(--od-surface-2);
+  --outline-elevation-1: var(--od-border);
+  --outline-elevation-2: var(--od-border);
+  --surface-alpha-gray-2: var(--od-surface-2);
+  --surface-red-3: var(--od-danger-soft, rgba(248,113,113,.18));
+  --ink-red-6: var(--od-danger);
 }
