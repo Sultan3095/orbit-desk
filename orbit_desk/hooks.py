@@ -9,7 +9,7 @@ app_license = "gpl-3.0"
 # browser for a URL it has never cached, so nobody is left on a stale file. Without it a desk can
 # run new JS against an old stylesheet (a split cache) and the top bar shows as unstyled text.
 # BUMP THIS whenever anything under orbit_desk/public/ changes, together with the README line.
-ASSET_VERSION = "2026.12.28"
+ASSET_VERSION = "2026.12.29"
 _V = "?v=" + ASSET_VERSION
 
 # Plain files, no bundler step, so the same app loads on v15 and v16.
